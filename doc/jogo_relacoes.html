@@ -1,0 +1,3186 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BOTTLE RELATIONS — Linha de Engarrafamento &amp; Inspeção | Etapa 04 (ECAA08)</title>
+  <meta name="description" content="Simulador e jogo interativo de Relações Binárias aplicado à planta industrial de Engarrafamento e Inspeção de Bebidas - Grupo 3 ECAA08 UNIFEI.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎮</text></svg>">
+  <style>
+    :root {
+      --bg-deep: #050a14;
+      --bg-panel: #0a1426;
+      --bg-panel-2: #0e1c34;
+      --bg-surface: #132544;
+      --bg-pager: #07131c;
+      --grid-minor: rgba(0, 210, 255, 0.045);
+      --grid-major: rgba(0, 210, 255, 0.11);
+      --border: rgba(0, 212, 255, 0.22);
+      --border-strong: rgba(0, 240, 255, 0.5);
+
+      --cyan: #00f0ff;
+      --cyan-dim: #0095b3;
+      --blue: #0077ff;
+      --emerald: #00e676;
+      --emerald-dim: rgba(0, 230, 118, 0.16);
+      --amber: #ffab00;
+      --amber-dim: rgba(255, 171, 0, 0.16);
+      --purple: #c084fc;
+      --purple-dim: rgba(192, 132, 252, 0.18);
+      --crimson: #ff3358;
+      --crimson-dim: rgba(255, 51, 88, 0.15);
+
+      --text: #eef6ff;
+      --text-muted: #8aa4c2;
+      --text-dim: #587190;
+
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Cascadia Code', 'Fira Code', Consolas, monospace;
+
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --shadow-panel: 0 10px 32px rgba(0, 0, 0, 0.48);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+      background-color: var(--bg-deep);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    body {
+      background-image:
+        linear-gradient(var(--grid-minor) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid-minor) 1px, transparent 1px),
+        radial-gradient(ellipse 75% 45% at 50% -10%, rgba(0, 140, 255, 0.18), transparent 70%);
+      background-size: 28px 28px, 28px 28px, 100% 100%;
+      background-attachment: fixed;
+    }
+
+    /* ================= TOP ARCADE / SCADA HEADER ================= */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(6, 13, 26, 0.92);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    .topbar-inner {
+      max-width: 1560px;
+      margin: 0 auto;
+      padding: 0.65rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .brand-block {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .back-portal {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.38rem 0.7rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: rgba(14, 28, 52, 0.75);
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.78rem;
+      font-weight: 600;
+      transition: all 0.18s ease;
+    }
+
+    .back-portal:hover {
+      color: var(--cyan);
+      border-color: var(--cyan);
+      box-shadow: 0 0 12px rgba(0, 240, 255, 0.22);
+    }
+
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, rgba(0, 119, 255, 0.3), rgba(0, 240, 255, 0.2));
+      border: 1px solid var(--border-strong);
+      display: grid;
+      place-items: center;
+      font-size: 1.2rem;
+      box-shadow: 0 0 16px rgba(0, 240, 255, 0.22);
+    }
+
+    .brand-titles {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand-main {
+      font-family: var(--font-mono);
+      font-weight: 800;
+      font-size: 1rem;
+      letter-spacing: 0.05em;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .brand-main .accent {
+      color: var(--cyan);
+    }
+
+    .brand-sub {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      letter-spacing: 0.02em;
+    }
+
+    /* Mode Selector */
+    .mode-switch {
+      display: inline-flex;
+      background: #071020;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      padding: 0.42rem 1rem;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .mode-btn:hover {
+      color: #ffffff;
+    }
+
+    .mode-btn.active {
+      background: linear-gradient(135deg, var(--blue), #00b8ff);
+      color: #ffffff;
+      box-shadow: 0 0 16px rgba(0, 168, 255, 0.45);
+    }
+
+    .mode-btn.active.sandbox-active {
+      background: linear-gradient(135deg, #009e5a, #00d68f);
+      box-shadow: 0 0 16px rgba(0, 230, 118, 0.4);
+    }
+
+    /* Gamified HUD */
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+    }
+
+    .hud-pill {
+      display: flex;
+      flex-direction: column;
+      padding: 0.28rem 0.7rem;
+      background: rgba(12, 24, 46, 0.9);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      min-width: 74px;
+    }
+
+    .hud-label {
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      letter-spacing: 0.08em;
+      color: var(--text-dim);
+      text-transform: uppercase;
+    }
+
+    .hud-val {
+      font-family: var(--font-mono);
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--cyan);
+    }
+
+    .hud-val.score { color: var(--emerald); }
+    .hud-val.mult { color: var(--amber); }
+
+    .stars-display {
+      display: flex;
+      gap: 2px;
+      font-size: 0.9rem;
+      line-height: 1.1;
+      letter-spacing: 1px;
+    }
+
+    .star-on {
+      color: var(--amber);
+      text-shadow: 0 0 8px rgba(255, 171, 0, 0.55);
+    }
+
+    .star-off {
+      color: #283b57;
+    }
+
+    .mute-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: rgba(14, 28, 52, 0.9);
+      color: var(--text);
+      font-size: 1.05rem;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: all 0.18s ease;
+    }
+
+    .mute-btn:hover {
+      border-color: var(--cyan);
+      color: var(--cyan);
+      box-shadow: 0 0 12px rgba(0, 240, 255, 0.25);
+    }
+
+    .mute-btn.muted {
+      color: var(--crimson);
+      border-color: rgba(255, 51, 88, 0.45);
+    }
+
+    /* ================= MAIN 2-COLUMN WORKSPACE ================= */
+    .workspace {
+      max-width: 1560px;
+      margin: 0 auto;
+      padding: 1rem 1.25rem 1.5rem;
+      display: grid;
+      grid-template-columns: minmax(0, 1.22fr) minmax(380px, 0.92fr);
+      gap: 1.1rem;
+      align-items: start;
+    }
+
+    .panel {
+      background: rgba(10, 20, 38, 0.88);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-panel);
+      overflow: hidden;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.65rem 1rem;
+      background: rgba(14, 29, 54, 0.85);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .panel-title {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--cyan);
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 10px var(--emerald);
+      display: inline-block;
+      animation: pulseDot 2s infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.82); }
+    }
+
+    .status-hint {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      background: rgba(5, 11, 22, 0.7);
+      border: 1px solid rgba(0, 212, 255, 0.16);
+      padding: 0.25rem 0.6rem;
+      border-radius: 999px;
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .status-hint.selecting {
+      color: var(--amber);
+      border-color: rgba(255, 171, 0, 0.5);
+      background: rgba(255, 171, 0, 0.1);
+    }
+
+    /* ================= LEFT COLUMN: INTERACTIVE PLANT MAP ================= */
+    .plant-column {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    /* Sandbox Editor Toolbar */
+    .sandbox-bar {
+      display: none;
+      flex-direction: column;
+      gap: 0.65rem;
+      padding: 0.8rem 1rem;
+      background: rgba(7, 21, 34, 0.92);
+      border-bottom: 1px solid rgba(0, 230, 118, 0.28);
+    }
+
+    .sandbox-bar.visible {
+      display: flex;
+    }
+
+    .sandbox-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .sb-input, .sb-select {
+      background: #060e1c;
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      padding: 0.42rem 0.6rem;
+      border-radius: var(--radius-sm);
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .sb-input:focus, .sb-select:focus {
+      border-color: var(--emerald);
+      box-shadow: 0 0 0 2px rgba(0, 230, 118, 0.18);
+    }
+
+    .sb-input.tag-in { width: 105px; text-transform: uppercase; }
+    .sb-input.name-in { flex: 1; min-width: 145px; }
+
+    .sb-btn {
+      border: 1px solid var(--emerald);
+      background: rgba(0, 230, 118, 0.15);
+      color: var(--emerald);
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 0.44rem 0.75rem;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.18s;
+      white-space: nowrap;
+    }
+
+    .sb-btn:hover {
+      background: var(--emerald);
+      color: #03150b;
+      box-shadow: 0 0 14px rgba(0, 230, 118, 0.4);
+    }
+
+    .sb-btn.danger {
+      border-color: rgba(255, 51, 88, 0.55);
+      background: rgba(255, 51, 88, 0.12);
+      color: #ff6b86;
+    }
+
+    .sb-btn.danger:hover {
+      background: var(--crimson);
+      color: #ffffff;
+    }
+
+    .sb-btn.preset {
+      border-color: var(--border);
+      background: rgba(16, 33, 61, 0.85);
+      color: var(--cyan);
+      padding: 0.3rem 0.58rem;
+      font-size: 0.7rem;
+    }
+
+    .sb-btn.preset:hover {
+      border-color: var(--cyan);
+      background: rgba(0, 240, 255, 0.16);
+      color: #ffffff;
+    }
+
+    .sb-sublabel {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .vertex-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      align-items: center;
+    }
+
+    .v-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      background: rgba(16, 35, 64, 0.9);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 0.71rem;
+      font-weight: 600;
+      padding: 0.2rem 0.45rem;
+      border-radius: 999px;
+    }
+
+    .v-chip button {
+      border: none;
+      background: rgba(255, 51, 88, 0.2);
+      color: #ff7790;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      font-size: 0.72rem;
+      line-height: 1;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: all 0.15s;
+    }
+
+    .v-chip button:hover {
+      background: var(--crimson);
+      color: #ffffff;
+    }
+
+    .quick-add-chip {
+      border: 1px dashed rgba(0, 230, 118, 0.4);
+      background: rgba(0, 230, 118, 0.07);
+      color: #7ef7b8;
+      font-family: var(--font-mono);
+      font-size: 0.69rem;
+      padding: 0.2rem 0.48rem;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .quick-add-chip:hover {
+      background: rgba(0, 230, 118, 0.22);
+      border-style: solid;
+      color: #ffffff;
+    }
+
+    /* SVG Canvas Stage */
+    .canvas-stage {
+      position: relative;
+      background:
+        radial-gradient(circle at 50% 45%, rgba(0, 130, 220, 0.08), transparent 68%),
+        #050d1a;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    #plant-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      aspect-ratio: 760 / 485;
+      cursor: crosshair;
+    }
+
+    /* SVG Styles */
+    .svg-node {
+      cursor: pointer;
+    }
+
+    .svg-node:hover .node-body {
+      filter: brightness(1.18);
+    }
+
+    .svg-node .node-ring {
+      transition: all 0.18s ease;
+    }
+
+    .svg-edge-hit {
+      cursor: pointer;
+      fill: none;
+      stroke: transparent;
+      stroke-width: 18;
+    }
+
+    .svg-edge-path {
+      fill: none;
+      transition: stroke-width 0.15s ease, opacity 0.15s ease;
+      pointer-events: none;
+    }
+
+    .edge-group:hover .svg-edge-path {
+      stroke-width: 4 !important;
+      filter: drop-shadow(0 0 6px currentColor);
+    }
+
+    @keyframes dashFlow {
+      to { stroke-dashoffset: -24; }
+    }
+
+    .edge-animated {
+      stroke-dasharray: 8 4;
+      animation: dashFlow 0.85s linear infinite;
+    }
+
+    @keyframes pulseAlert {
+      0%, 100% { opacity: 0.95; }
+      50% { opacity: 0.3; }
+    }
+
+    .ce-ghost {
+      animation: pulseAlert 1.15s ease-in-out infinite;
+    }
+
+    .svg-tooltip {
+      position: absolute;
+      pointer-events: none;
+      background: rgba(4, 10, 22, 0.95);
+      border: 1px solid var(--cyan);
+      color: #ffffff;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      padding: 0.35rem 0.58rem;
+      border-radius: var(--radius-sm);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      transform: translate(-50%, -125%);
+      transition: opacity 0.12s ease;
+      white-space: nowrap;
+      z-index: 15;
+    }
+
+    .svg-tooltip.show {
+      opacity: 1;
+    }
+
+    /* Canvas Toast Feedback Banner */
+    .canvas-toast {
+      position: absolute;
+      left: 50%;
+      top: 14px;
+      transform: translateX(-50%) translateY(-10px);
+      padding: 0.5rem 1rem;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 20;
+      white-space: nowrap;
+      max-width: 92%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.55);
+    }
+
+    .canvas-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .canvas-toast.ok {
+      background: rgba(0, 36, 20, 0.95);
+      border: 1px solid var(--emerald);
+      color: var(--emerald);
+    }
+
+    .canvas-toast.err {
+      background: rgba(42, 6, 16, 0.95);
+      border: 1px solid var(--crimson);
+      color: #ff7b93;
+    }
+
+    .canvas-toast.info {
+      background: rgba(6, 24, 44, 0.95);
+      border: 1px solid var(--cyan);
+      color: var(--cyan);
+    }
+
+    /* Legend & Action Bar */
+    .map-footer {
+      border-top: 1px solid var(--border);
+      background: rgba(11, 22, 42, 0.94);
+      padding: 0.75rem 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+    }
+
+    .legend-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem 1rem;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
+    .legend-items {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .lg-swatch {
+      width: 14px;
+      height: 3px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    .lg-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .actions-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .actions-left {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .btn-act {
+      border: 1px solid var(--border);
+      background: rgba(17, 35, 64, 0.85);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      padding: 0.52rem 0.8rem;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.38rem;
+    }
+
+    .btn-act:hover {
+      border-color: var(--cyan);
+      color: var(--cyan);
+      background: rgba(0, 240, 255, 0.1);
+    }
+
+    .btn-act.warn:hover {
+      border-color: var(--amber);
+      color: var(--amber);
+      background: rgba(255, 171, 0, 0.1);
+    }
+
+    .btn-act.danger:hover {
+      border-color: var(--crimson);
+      color: #ff7b93;
+      background: rgba(255, 51, 88, 0.12);
+    }
+
+    .btn-verify {
+      border: 1px solid var(--emerald);
+      background: linear-gradient(135deg, #009c55, #00d67a);
+      color: #021a0d;
+      font-family: var(--font-mono);
+      font-size: 0.79rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      padding: 0.58rem 1.15rem;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      box-shadow: 0 0 18px rgba(0, 230, 118, 0.35);
+      transition: all 0.18s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .btn-verify:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 0 26px rgba(0, 230, 118, 0.58);
+      filter: brightness(1.06);
+    }
+
+    .btn-verify:active {
+      transform: translateY(0);
+    }
+
+    /* ================= RIGHT COLUMN: CONTROL, MATRIX & DIAGNOSTICS ================= */
+    .control-column {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    /* Pager / Industrial Terminal */
+    .pager-panel {
+      background: linear-gradient(180deg, #06131c 0%, #071923 100%);
+      border: 1px solid rgba(0, 240, 255, 0.35);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-panel), inset 0 0 28px rgba(0, 240, 255, 0.05);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .pager-panel::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 240, 255, 0.025) 0px,
+        rgba(0, 240, 255, 0.025) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+      pointer-events: none;
+    }
+
+    .pager-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.55rem 0.9rem;
+      background: rgba(0, 240, 255, 0.08);
+      border-bottom: 1px solid rgba(0, 240, 255, 0.2);
+      flex-wrap: wrap;
+    }
+
+    .pager-id {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--cyan);
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .phase-pills {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .phase-btn {
+      width: 28px;
+      height: 26px;
+      border-radius: 5px;
+      border: 1px solid rgba(0, 212, 255, 0.28);
+      background: rgba(6, 17, 30, 0.9);
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.16s;
+      position: relative;
+    }
+
+    .phase-btn:hover {
+      border-color: var(--cyan);
+      color: #ffffff;
+    }
+
+    .phase-btn.active {
+      background: var(--cyan);
+      color: #031320;
+      border-color: var(--cyan);
+      box-shadow: 0 0 12px rgba(0, 240, 255, 0.55);
+    }
+
+    .phase-btn.done {
+      border-color: var(--emerald);
+      color: var(--emerald);
+      background: rgba(0, 230, 118, 0.14);
+    }
+
+    .phase-btn.done.active {
+      background: var(--emerald);
+      color: #03160c;
+    }
+
+    .pager-body {
+      padding: 0.85rem 1rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .mission-tag-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .mission-title {
+      font-family: var(--font-mono);
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .hint-btn {
+      border: 1px solid rgba(255, 171, 0, 0.45);
+      background: rgba(255, 171, 0, 0.1);
+      color: var(--amber);
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .hint-btn:hover {
+      background: rgba(255, 171, 0, 0.25);
+    }
+
+    .mission-desc {
+      font-size: 0.82rem;
+      color: #bdd3eb;
+      margin-bottom: 0.5rem;
+    }
+
+    .mission-formula {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--cyan);
+      background: rgba(0, 240, 255, 0.08);
+      border-left: 3px solid var(--cyan);
+      padding: 0.38rem 0.6rem;
+      border-radius: 0 5px 5px 0;
+    }
+
+    .mission-hint-box {
+      margin-top: 0.5rem;
+      font-size: 0.76rem;
+      color: #ffd57a;
+      background: rgba(255, 171, 0, 0.1);
+      border: 1px dashed rgba(255, 171, 0, 0.4);
+      padding: 0.42rem 0.6rem;
+      border-radius: var(--radius-sm);
+      display: none;
+    }
+
+    .mission-hint-box.show {
+      display: block;
+    }
+
+    .extra-structure-box {
+      margin-top: 0.5rem;
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      color: var(--emerald);
+      background: rgba(0, 230, 118, 0.1);
+      border: 1px solid rgba(0, 230, 118, 0.35);
+      padding: 0.4rem 0.6rem;
+      border-radius: var(--radius-sm);
+      display: none;
+    }
+
+    .extra-structure-box.show {
+      display: block;
+    }
+
+    /* Real-time Diagnostic Grid (7 Properties) */
+    .diag-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.45rem;
+      padding: 0.8rem 0.95rem;
+    }
+
+    .prop-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.45rem;
+      padding: 0.48rem 0.68rem;
+      background: rgba(8, 18, 34, 0.9);
+      border: 1px solid rgba(138, 164, 194, 0.18);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .prop-card:hover {
+      border-color: var(--cyan);
+      background: rgba(14, 30, 56, 0.95);
+    }
+
+    .prop-card.is-target {
+      border-color: rgba(0, 240, 255, 0.55);
+      box-shadow: inset 0 0 0 1px rgba(0, 240, 255, 0.2);
+    }
+
+    .prop-card.is-focused {
+      border-color: var(--amber);
+      box-shadow: 0 0 0 1px rgba(255, 171, 0, 0.45);
+    }
+
+    .prop-card.span-2 {
+      grid-column: span 2;
+    }
+
+    .prop-name {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .target-star {
+      color: var(--cyan);
+      font-size: 0.7rem;
+    }
+
+    .prop-badge {
+      font-family: var(--font-mono);
+      font-size: 0.69rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      padding: 0.16rem 0.52rem;
+      border-radius: 4px;
+      min-width: 46px;
+      text-align: center;
+    }
+
+    .prop-badge.yes {
+      background: var(--emerald-dim);
+      color: var(--emerald);
+      border: 1px solid rgba(0, 230, 118, 0.5);
+      box-shadow: 0 0 10px rgba(0, 230, 118, 0.22);
+    }
+
+    .prop-badge.no {
+      background: rgba(255, 51, 88, 0.12);
+      color: #ff7b93;
+      border: 1px solid rgba(255, 51, 88, 0.32);
+    }
+
+    .prop-badge.na {
+      background: rgba(120, 140, 168, 0.15);
+      color: var(--text-dim);
+      border: 1px solid rgba(120, 140, 168, 0.25);
+    }
+
+    /* Adjacency Matrix MR */
+    .matrix-wrap {
+      padding: 0.75rem 0.95rem 0.85rem;
+      overflow-x: auto;
+    }
+
+    .matrix-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 3px;
+      font-family: var(--font-mono);
+      table-layout: fixed;
+    }
+
+    .matrix-table th {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--cyan);
+      padding: 0.28rem 0.15rem;
+      text-align: center;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      border-radius: 4px;
+      background: rgba(0, 240, 255, 0.06);
+    }
+
+    .matrix-table th.corner {
+      color: var(--text-dim);
+      background: transparent;
+      font-size: 0.66rem;
+    }
+
+    .matrix-table th.hl {
+      background: rgba(0, 240, 255, 0.24);
+      color: #ffffff;
+    }
+
+    .m-cell {
+      text-align: center;
+      padding: 0.34rem 0.1rem;
+      border-radius: 5px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.12s ease;
+      border: 1px solid rgba(138, 164, 194, 0.16);
+      background: rgba(7, 15, 29, 0.92);
+      color: var(--text-dim);
+    }
+
+    .m-cell:hover {
+      border-color: var(--cyan);
+      transform: scale(1.04);
+      color: #ffffff;
+    }
+
+    .m-cell.diag {
+      border-style: dashed;
+      border-color: rgba(192, 132, 252, 0.32);
+    }
+
+    .m-cell.on {
+      background: rgba(0, 240, 255, 0.18);
+      border-color: var(--cyan);
+      color: var(--cyan);
+      box-shadow: inset 0 0 10px rgba(0, 240, 255, 0.18);
+    }
+
+    .m-cell.on.diag {
+      background: var(--purple-dim);
+      border-color: var(--purple);
+      border-style: solid;
+      color: #e9c5ff;
+    }
+
+    .m-cell.on.bidir {
+      background: var(--amber-dim);
+      border-color: var(--amber);
+      color: #ffd166;
+    }
+
+    .m-cell.ce-cell {
+      box-shadow: 0 0 0 2px var(--crimson), inset 0 0 10px rgba(255, 51, 88, 0.28);
+    }
+
+    /* Set Notation Box */
+    .sets-body {
+      padding: 0.7rem 0.95rem 0.85rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+    }
+
+    .set-line {
+      background: rgba(5, 12, 24, 0.9);
+      border: 1px solid rgba(0, 212, 255, 0.16);
+      border-radius: var(--radius-sm);
+      padding: 0.5rem 0.65rem;
+      max-height: 98px;
+      overflow-y: auto;
+      line-height: 1.65;
+      color: #c7ddf5;
+      word-break: break-word;
+    }
+
+    .set-key {
+      color: var(--cyan);
+      font-weight: 800;
+    }
+
+    .set-card-count {
+      float: right;
+      font-size: 0.67rem;
+      color: var(--text-dim);
+      margin-left: 0.5rem;
+    }
+
+    .pair-chip {
+      display: inline-block;
+      padding: 0 0.28rem;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: background 0.12s, color 0.12s;
+    }
+
+    .pair-chip:hover {
+      background: rgba(255, 51, 88, 0.25);
+      color: #ff9eb0;
+    }
+
+    /* Counterexample Alert Box */
+    .ce-panel {
+      border-radius: var(--radius-lg);
+      padding: 0.8rem 0.95rem;
+      border: 1px solid rgba(255, 51, 88, 0.42);
+      background: linear-gradient(135deg, rgba(44, 9, 20, 0.88), rgba(18, 10, 24, 0.92));
+      box-shadow: 0 8px 28px rgba(255, 51, 88, 0.12);
+      transition: all 0.2s ease;
+    }
+
+    .ce-panel.is-ok {
+      border-color: rgba(0, 230, 118, 0.45);
+      background: linear-gradient(135deg, rgba(6, 36, 22, 0.88), rgba(8, 22, 34, 0.92));
+      box-shadow: 0 8px 28px rgba(0, 230, 118, 0.12);
+    }
+
+    .ce-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.35rem;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #ff6b86;
+    }
+
+    .ce-panel.is-ok .ce-header {
+      color: var(--emerald);
+    }
+
+    .ce-text {
+      font-size: 0.81rem;
+      color: #ffdce3;
+      line-height: 1.48;
+    }
+
+    .ce-panel.is-ok .ce-text {
+      color: #d4ffe7;
+    }
+
+    .ce-list {
+      margin-top: 0.4rem;
+      padding-left: 1rem;
+      font-size: 0.77rem;
+      color: #ffc5d0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .ce-code {
+      font-family: var(--font-mono);
+      background: rgba(0, 0, 0, 0.35);
+      padding: 0.06rem 0.32rem;
+      border-radius: 4px;
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    /* Victory Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 8, 18, 0.78);
+      backdrop-filter: blur(6px);
+      display: none;
+      place-items: center;
+      z-index: 100;
+      padding: 1rem;
+    }
+
+    .modal-backdrop.show {
+      display: grid;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 470px;
+      background: linear-gradient(180deg, #0b1930, #071122);
+      border: 1px solid var(--emerald);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      text-align: center;
+      box-shadow: 0 0 40px rgba(0, 230, 118, 0.28);
+    }
+
+    .modal-icon {
+      font-size: 2.6rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .modal-title {
+      font-family: var(--font-mono);
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--emerald);
+      margin-bottom: 0.45rem;
+    }
+
+    .modal-body {
+      font-size: 0.88rem;
+      color: #c5dcf3;
+      margin-bottom: 1.1rem;
+    }
+
+    .modal-stats {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      margin-bottom: 1.2rem;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+    }
+
+    .modal-stat-pill {
+      padding: 0.35rem 0.7rem;
+      border-radius: var(--radius-sm);
+      background: rgba(0, 230, 118, 0.1);
+      border: 1px solid rgba(0, 230, 118, 0.3);
+      color: var(--emerald);
+      font-weight: 700;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: center;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+    }
+
+    /* Scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #071020; }
+    ::-webkit-scrollbar-thumb { background: #1e3b64; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--cyan-dim); }
+
+    /* Responsive */
+    @media (max-width: 1120px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .topbar-inner {
+        padding: 0.6rem 0.8rem;
+      }
+      .workspace {
+        padding: 0.75rem 0.7rem 1.2rem;
+      }
+      .diag-grid {
+        grid-template-columns: 1fr;
+      }
+      .prop-card.span-2 {
+        grid-column: span 1;
+      }
+      .actions-bar {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .btn-verify {
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= CABEÇALHO SUPERIOR ================= -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-block">
+        <a href="../index.html" class="back-portal" title="Voltar ao portal SCADA-Core">← Portal</a>
+        <div class="brand-logo" aria-hidden="true">🍾</div>
+        <div class="brand-titles">
+          <div class="brand-main">BOTTLE <span class="accent">RELATIONS</span></div>
+          <div class="brand-sub">Linha de Engarrafamento &amp; Inspeção · SCADA-Core ECAA08 (Grupo 3)</div>
+        </div>
+      </div>
+
+      <div class="mode-switch" role="tablist" aria-label="Modo de Operação">
+        <button id="btn-mode-missions" class="mode-btn active" type="button" role="tab" aria-selected="true">
+          🎯 MISSÕES
+        </button>
+        <button id="btn-mode-sandbox" class="mode-btn" type="button" role="tab" aria-selected="false">
+          🧪 SANDBOX
+        </button>
+      </div>
+
+      <div class="hud-group">
+        <div class="hud-pill">
+          <span class="hud-label">Lote OK</span>
+          <span id="hud-score" class="hud-val score">0000</span>
+        </div>
+        <div class="hud-pill">
+          <span class="hud-label">Mult</span>
+          <span id="hud-mult" class="hud-val mult">1x</span>
+        </div>
+        <div class="hud-pill">
+          <span class="hud-label">Eficiência</span>
+          <div id="hud-stars" class="stars-display" aria-label="5 de 5 estrelas"></div>
+        </div>
+        <button id="btn-mute" class="mute-btn" type="button" title="Ativar/Desativar Áudio (Web Audio API)" aria-label="Alternar som">
+          🔊
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= WORKSPACE 2 COLUNAS ================= -->
+  <main class="workspace">
+
+    <!-- COLUNA ESQUERDA: PLANTA GRÁFICA INTERATIVA -->
+    <section class="plant-column">
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">
+            <span class="live-dot"></span>
+            <span>Planta Sinótica P&amp;ID · Grafo da Relação R</span>
+          </div>
+          <div id="interaction-status" class="status-hint">
+            Clique em origem ➔ destino · 2x no mesmo nó = auto-laço (a,a) · Arraste nós
+          </div>
+        </div>
+
+        <!-- BARRA DE EDIÇÃO DINÂMICA (MODO SANDBOX) -->
+        <div id="sandbox-bar" class="sandbox-bar">
+          <div class="sandbox-row">
+            <input id="sb-tag" class="sb-input tag-in" type="text" maxlength="10" placeholder="Tag (ex: REJ)" aria-label="Sigla do vértice">
+            <input id="sb-label" class="sb-input name-in" type="text" maxlength="26" placeholder="Descrição (ex: Braço Rejeito)" aria-label="Descrição do vértice">
+            <select id="sb-type" class="sb-select" aria-label="Tipo de ativo industrial">
+              <option value="tank">🛢️ Tanque</option>
+              <option value="valve">🔧 Válvula</option>
+              <option value="pump">⚙️ Bomba</option>
+              <option value="accum">🧪 Acumulador</option>
+              <option value="filler">🧴 Envase</option>
+              <option value="sensor">📡 Sensor</option>
+              <option value="capper">🔩 Capping</option>
+              <option value="reject">🚫 Rejeito/Esteira</option>
+            </select>
+            <button id="btn-add-vertex" class="sb-btn" type="button">+ ADICIONAR VÉRTICE</button>
+            <button id="btn-del-selected" class="sb-btn danger" type="button" title="Remove o vértice selecionado no mapa">✕ REMOVER SELEC.</button>
+          </div>
+
+          <div class="sandbox-row">
+            <span class="sb-sublabel">Presets:</span>
+            <button class="sb-btn preset" type="button" data-preset="hydraulic">Suprimento (TS1–VS2)</button>
+            <button class="sb-btn preset" type="button" data-preset="conveyor">Esteira RC1 (VS2–SFC1)</button>
+            <button class="sb-btn preset" type="button" data-preset="full">Planta Completa (7 nós)</button>
+            <button class="sb-btn preset" type="button" data-preset="clear-all">Zerar Vértices</button>
+          </div>
+
+          <div class="sandbox-row">
+            <span class="sb-sublabel">Ativos do Projeto:</span>
+            <div id="quick-add-list" class="vertex-chips"></div>
+          </div>
+
+          <div class="sandbox-row">
+            <span class="sb-sublabel">Vértices em A:</span>
+            <div id="active-vertex-chips" class="vertex-chips"></div>
+          </div>
+        </div>
+
+        <!-- PALCO SVG DA PLANTA -->
+        <div class="canvas-stage" id="canvas-stage">
+          <div id="canvas-toast" class="canvas-toast" role="status" aria-live="polite"></div>
+          <div id="svg-tooltip" class="svg-tooltip"></div>
+
+          <svg id="plant-svg" viewBox="0 0 760 485" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Planta interativa da linha de engarrafamento e inspeção de bebidas">
+            <defs>
+              <!-- Grid Patterns -->
+              <pattern id="bp-minor" width="20" height="20" patternUnits="userSpaceOnUse">
+                <path d="M 20 0 L 0 0 0 20" fill="none" stroke="rgba(0,210,255,0.06)" stroke-width="0.7"/>
+              </pattern>
+              <pattern id="bp-major" width="100" height="100" patternUnits="userSpaceOnUse">
+                <rect width="100" height="100" fill="url(#bp-minor)"/>
+                <path d="M 100 0 L 0 0 0 100" fill="none" stroke="rgba(0,210,255,0.13)" stroke-width="1"/>
+              </pattern>
+
+              <!-- Glow Filter -->
+              <filter id="neon-glow" x="-35%" y="-35%" width="170%" height="170%">
+                <feGaussianBlur stdDeviation="3.2" result="blur"/>
+                <feMerge>
+                  <feMergeNode in="blur"/>
+                  <feMergeNode in="SourceGraphic"/>
+                </feMerge>
+              </filter>
+
+              <!-- Arrow Markers -->
+              <marker id="arr-uni" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="7" markerHeight="7" orient="auto">
+                <path d="M 1 1.5 L 10.5 6 L 1 10.5 L 3.3 6 Z" fill="#00f0ff"/>
+              </marker>
+              <marker id="arr-bi" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="7" markerHeight="7" orient="auto">
+                <path d="M 1 1.5 L 10.5 6 L 1 10.5 L 3.3 6 Z" fill="#ffab00"/>
+              </marker>
+              <marker id="arr-loop" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="7" markerHeight="7" orient="auto">
+                <path d="M 1 1.5 L 10.5 6 L 1 10.5 L 3.3 6 Z" fill="#c084fc"/>
+              </marker>
+              <marker id="arr-err" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="7.5" markerHeight="7.5" orient="auto">
+                <path d="M 1 1.5 L 10.5 6 L 1 10.5 L 3.3 6 Z" fill="#ff3358"/>
+              </marker>
+              <marker id="arr-preview" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="6.5" markerHeight="6.5" orient="auto">
+                <path d="M 1 1.5 L 10.5 6 L 1 10.5 Z" fill="#00e676"/>
+              </marker>
+            </defs>
+
+            <!-- Background Blueprint -->
+            <rect width="760" height="485" fill="url(#bp-major)"/>
+
+            <!-- Industrial Floor Zones -->
+            <g id="floor-zones" opacity="0.92" pointer-events="none">
+              <!-- Zone 1: Hydraulic Supply -->
+              <rect x="24" y="22" width="712" height="196" rx="12" fill="rgba(0,119,255,0.035)" stroke="rgba(0,210,255,0.18)" stroke-dasharray="6 5"/>
+              <text x="38" y="42" fill="#4f7ba3" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" letter-spacing="1.2">
+                ZONA 01 // SUPRIMENTO HIDRÁULICO &amp; PRESSURIZAÇÃO (TS1 · VS1 · BC1 · AS1)
+              </text>
+
+              <!-- Zone 2: Conveyor Belt RC1 -->
+              <rect x="24" y="236" width="712" height="228" rx="12" fill="rgba(0,230,118,0.025)" stroke="rgba(0,230,118,0.18)" stroke-dasharray="6 5"/>
+              <text x="38" y="256" fill="#418a6c" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" letter-spacing="1.2">
+                ZONA 02 // ESTEIRA TRANSPORTADORA RC1 (0,1–0,4 m/s) · ENVASE, TAMPAGEM &amp; INSPEÇÃO
+              </text>
+
+              <!-- Decorative Conveyor Belt Track RC1 -->
+              <g opacity="0.34">
+                <rect x="52" y="338" width="656" height="34" rx="17" fill="#081b2a" stroke="#184a69" stroke-width="1.5"/>
+                <line x1="74" y1="355" x2="686" y2="355" stroke="#00e676" stroke-width="1.4" stroke-dasharray="10 12"/>
+                <text x="688" y="451" text-anchor="end" fill="#3a607a" font-family="JetBrains Mono, monospace" font-size="9.5">
+                  SCADA-CORE P&amp;ID REV 2.1 · MALHA DE RELAÇÕES BINÁRIAS
+                </text>
+              </g>
+            </g>
+
+            <!-- Counterexample Highlight Layer -->
+            <g id="ce-layer"></g>
+
+            <!-- Directed Edges Layer -->
+            <g id="edges-layer"></g>
+
+            <!-- Live Drag/Selection Preview Line -->
+            <line id="preview-line" x1="0" y1="0" x2="0" y2="0" stroke="#00e676" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arr-preview)" visibility="hidden" pointer-events="none"/>
+
+            <!-- Nodes Layer -->
+            <g id="nodes-layer"></g>
+          </svg>
+        </div>
+
+        <!-- LEGENDA & AÇÕES RÁPIDAS -->
+        <div class="map-footer">
+          <div class="legend-bar">
+            <div class="legend-items">
+              <span class="legend-item"><span class="lg-swatch" style="background:var(--cyan);"></span> Unidirecional (a,b)</span>
+              <span class="legend-item"><span class="lg-swatch" style="background:var(--amber);"></span> Bidirecional (a,b) e (b,a)</span>
+              <span class="legend-item"><span class="lg-swatch" style="background:var(--purple);"></span> Auto-laço CIP (a,a)</span>
+              <span class="legend-item"><span class="lg-dot" style="background:var(--crimson);"></span> Contraexemplo</span>
+            </div>
+            <span style="color:var(--text-dim);">Clique numa seta para removê-la</span>
+          </div>
+
+          <div class="actions-bar">
+            <div class="actions-left">
+              <button id="btn-clear-sel" class="btn-act" type="button">✖ LIMPAR SELEÇÃO</button>
+              <button id="btn-reset-line" class="btn-act warn" type="button">↺ REINICIAR LINHA</button>
+              <button id="btn-clear-edges" class="btn-act danger" type="button">🗑 APAGAR CONEXÕES</button>
+            </div>
+            <button id="btn-verify" class="btn-verify" type="button">
+              ✓ VERIFICAR / ENTREGAR LOTE
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- COLUNA DIREITA: PAGER, DIAGNÓSTICO, MATRIZ E CONTRAEXEMPLO -->
+    <aside class="control-column">
+
+      <!-- 1. PAINEL DE MISSÕES (PAGER INDUSTRIAL) -->
+      <section class="pager-panel">
+        <div class="pager-top">
+          <div class="pager-id">
+            <span>📟</span>
+            <span id="pager-mode-label">PAGER SCADA // MISSÃO 01</span>
+          </div>
+          <div id="phase-pills" class="phase-pills" aria-label="Seletor de Fases"></div>
+        </div>
+        <div class="pager-body">
+          <div class="mission-tag-row">
+            <h1 id="mission-title" class="mission-title">Carregando...</h1>
+            <button id="btn-hint" class="hint-btn" type="button">💡 DICA</button>
+          </div>
+          <p id="mission-desc" class="mission-desc"></p>
+          <div id="mission-formula" class="mission-formula"></div>
+          <div id="mission-hint" class="mission-hint-box"></div>
+          <div id="extra-structure" class="extra-structure-box"></div>
+        </div>
+      </section>
+
+      <!-- 2. DIAGNÓSTICO EM TEMPO REAL (7 PROPRIEDADES) -->
+      <section class="panel">
+        <div class="panel-header">
+          <div class="panel-title">📊 Diagnóstico Matemático em Tempo Real</div>
+          <span style="font-family:var(--font-mono);font-size:0.68rem;color:var(--text-dim);">Clique p/ inspecionar</span>
+        </div>
+        <div id="diag-grid" class="diag-grid"></div>
+      </section>
+
+      <!-- 3. MATRIZ DE ADJACÊNCIA M_R (CLICÁVEL) -->
+      <section class="panel">
+        <div class="panel-header">
+          <div class="panel-title">🧮 Matriz de Adjacência M<sub>R</sub> (Clicável)</div>
+          <span style="font-family:var(--font-mono);font-size:0.68rem;color:var(--text-dim);">Linha = Origem · Col = Destino</span>
+        </div>
+        <div id="matrix-wrap" class="matrix-wrap"></div>
+      </section>
+
+      <!-- 4. NOTAÇÃO DE CONJUNTOS EM TEMPO REAL -->
+      <section class="panel">
+        <div class="panel-header">
+          <div class="panel-title">📐 Notação de Conjuntos (A, R)</div>
+          <span id="card-summary" style="font-family:var(--font-mono);font-size:0.7rem;color:var(--cyan);">|A| = 0 · |R| = 0</span>
+        </div>
+        <div class="sets-body">
+          <div id="set-A-box" class="set-line"></div>
+          <div id="set-R-box" class="set-line"></div>
+        </div>
+      </section>
+
+      <!-- 5. ALERTA DE CONTRAEXEMPLO ATIVO -->
+      <section id="ce-panel" class="ce-panel" aria-live="polite">
+        <div class="ce-header">
+          <span id="ce-title">⚠ CONTRAEXEMPLO ATIVO</span>
+          <span id="ce-focus-tag" style="opacity:0.85;cursor:pointer;" title="Clique para voltar ao modo automático"></span>
+        </div>
+        <div id="ce-content" class="ce-text"></div>
+      </section>
+
+    </aside>
+  </main>
+
+  <!-- MODAL DE LOTE APROVADO -->
+  <div id="victory-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <div class="modal-icon">🏆</div>
+      <div id="modal-title" class="modal-title">LOTE APROVADO NO SCADA!</div>
+      <p id="modal-body" class="modal-body"></p>
+      <div id="modal-stats" class="modal-stats"></div>
+      <div class="modal-actions">
+        <button id="btn-modal-stay" class="btn-act" type="button">Revisar Planta</button>
+        <button id="btn-modal-next" class="btn-verify" type="button">Próxima Fase ➔</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const SVG_NS = 'http://www.w3.org/2000/svg';
+
+      /* ================= CATÁLOGO REAL DA PLANTA (GRUPO 3 · ECAA08) ================= */
+      const ASSET_CATALOG = {
+        TS1:    { id: 'TS1',    label: 'Reservatório Principal', short: 'Tanque Sup.',  type: 'tank',   x: 115, y: 120 },
+        TS2:    { id: 'TS2',    label: 'Reservatório Reserva',   short: 'Tanque Res.',  type: 'tank',   x: 115, y: 205 },
+        VS1:    { id: 'VS1',    label: 'Solenoide de Sucção',    short: 'Válv. Sucção', type: 'valve',  x: 245, y: 120 },
+        BC1:    { id: 'BC1',    label: 'Bomba Centrífuga 1',     short: 'Bomba Princ.', type: 'pump',   x: 380, y: 115 },
+        BC2:    { id: 'BC2',    label: 'Bomba Reserva 2',        short: 'Bomba Backup', type: 'pump',   x: 380, y: 215 },
+        AS1:    { id: 'AS1',    label: 'Acumulador Pulmão',      short: 'Pulmão Hidr.', type: 'accum',  x: 560, y: 120 },
+        VALV_A: { id: 'VALV_A', label: 'Válvula de Alívio',      short: 'Alívio SP2',   type: 'valve',  x: 660, y: 175 },
+        SQ2:    { id: 'SQ2',    label: 'Medidor de Vazão SQ2',   short: 'Vazão Envase', type: 'sensor', x: 645, y: 270 },
+        VS2:    { id: 'VS2',    label: 'Estação de Envase VS2',  short: 'Dosagem VS2',  type: 'filler', x: 135, y: 355 },
+        SL1:    { id: 'SL1',    label: 'Inspetor Nível SL1',     short: 'Nível ≥95%',   type: 'sensor', x: 305, y: 355 },
+        AC1:    { id: 'AC1',    label: 'Tampagem Capping AC1',   short: 'Capping VS4',  type: 'capper', x: 475, y: 355 },
+        SFC1:   { id: 'SFC1',   label: 'Inspetor Vedação SFC1',  short: 'Vedação VS5',  type: 'sensor', x: 635, y: 355 },
+        REJ:    { id: 'REJ',    label: 'Braço de Rejeição',      short: 'Descarte Rej.',type: 'reject', x: 565, y: 432 },
+        RC1:    { id: 'RC1',    label: 'Esteira Transportadora', short: 'Motor RC1',    type: 'reject', x: 220, y: 432 }
+      };
+
+      const TYPE_META = {
+        tank:   { icon: '🛢️', fill: '#0b2948', stroke: '#00c8ff' },
+        valve:  { icon: '🔧', fill: '#172745', stroke: '#4da6ff' },
+        pump:   { icon: '⚙️', fill: '#122c4a', stroke: '#00e5ff' },
+        accum:  { icon: '🧪', fill: '#1a2448', stroke: '#82aaff' },
+        filler: { icon: '🧴', fill: '#0d3138', stroke: '#00e676' },
+        sensor: { icon: '📡', fill: '#221c44', stroke: '#c084fc' },
+        capper: { icon: '🔩', fill: '#332410', stroke: '#ffab00' },
+        reject: { icon: '🚫', fill: '#351422', stroke: '#ff5c7c' }
+      };
+
+      /* ================= DEFINIÇÃO DAS 7 MISSÕES PROGRESSIVAS ================= */
+      const MISSIONS = [
+        {
+          id: 1,
+          shortName: 'Reflexividade',
+          title: 'Fase 01 · Reflexividade (Rotina CIP & Autoverificação)',
+          desc: 'Antes da partida da célula hidráulica, cada estação (TS1, BC1, AS1, VS2) deve executar autodiagnóstico e recirculação CIP em si mesma. Adicione os auto-laços faltantes clicando 2x no mesmo nó ou na diagonal da matriz Mᵣ.',
+          formula: 'Objetivo: Reflexiva — ∀a ∈ A, (a, a) ∈ R',
+          hint: 'TS1 já possui o laço (TS1, TS1). Clique duas vezes em BC1, AS1 e VS2 (ou ative as células diagonais na matriz) para completar a reflexividade.',
+          targetProps: ['reflexive'],
+          nodes: [
+            { ...ASSET_CATALOG.TS1, x: 130, y: 140 },
+            { ...ASSET_CATALOG.BC1, x: 325, y: 140 },
+            { ...ASSET_CATALOG.AS1, x: 525, y: 140 },
+            { ...ASSET_CATALOG.VS2, x: 380, y: 350 }
+          ],
+          initialEdges: [
+            ['TS1', 'BC1'], ['BC1', 'AS1'], ['AS1', 'VS2'], ['TS1', 'TS1']
+          ],
+          validate(diag, edges) {
+            if (!diag.reflexive) return { ok: false, reason: diag.ce.reflexive.msg };
+            return { ok: true, msg: 'Rotina CIP reflexiva validada em todas as estações da célula hidráulica!' };
+          }
+        },
+        {
+          id: 2,
+          shortName: 'Simetria',
+          title: 'Fase 02 · Simetria (Handshake Bidirecional na Esteira RC1)',
+          desc: 'O CLP exige confirmação bidirecional entre as estações conectadas na esteira RC1 (VS2, SL1, AC1, SFC1): sempre que uma estação envia sinal (a, b), precisa receber o retorno (b, a). Complete os retornos simétricos!',
+          formula: 'Objetivo: Simétrica (com |R| ≥ 4) — ∀a,b ∈ A, (a,b) ∈ R ⇒ (b,a) ∈ R',
+          hint: 'Existem conexões VS2→SL1, SL1→AC1 e AC1→SFC1 sem retorno. Adicione os pares inversos (SL1, VS2), (AC1, SL1) e (SFC1, AC1) — veja as setas curvas douradas!',
+          targetProps: ['symmetric'],
+          nodes: [
+            { ...ASSET_CATALOG.VS2, x: 120, y: 350 },
+            { ...ASSET_CATALOG.SL1, x: 295, y: 350 },
+            { ...ASSET_CATALOG.AC1, x: 475, y: 350 },
+            { ...ASSET_CATALOG.SFC1, x: 645, y: 350 }
+          ],
+          initialEdges: [
+            ['VS2', 'SL1'], ['SL1', 'AC1'], ['AC1', 'SFC1']
+          ],
+          validate(diag, edges) {
+            if (!diag.symmetric) return { ok: false, reason: diag.ce.symmetric.msg };
+            if (edges.length < 4) {
+              return { ok: false, reason: 'Mantenha ao menos 4 fluxos ativos (|R| ≥ 4) para comprovar comunicação bidirecional real.' };
+            }
+            return { ok: true, msg: 'Handshake simétrico sincronizado entre os módulos da esteira RC1!' };
+          }
+        },
+        {
+          id: 3,
+          shortName: 'Antissimetria',
+          title: 'Fase 03 · Antissimetria (Fluxo Unidirecional sem Refluxo)',
+          desc: 'Vazamentos de retorno entre máquinas distintas causam golpe de aríete e cavitação na bomba BC1. Elimine os refluxos proibidos entre pares distintos mantendo o fluxo produtivo avançando de TS1 até VS2.',
+          formula: 'Objetivo: Antissimétrica (mantendo ≥ 4 fluxos diretos) — (a,b)∈R ∧ (b,a)∈R ⇒ a = b',
+          hint: 'As setas douradas indicam pares bidirecionais (refluxo). Clique diretamente nas setas de retorno (BC1, VS1) e (VS2, AS1) — ou zere-as na matriz — para restaurar o fluxo unidirecional.',
+          targetProps: ['antisymmetric'],
+          nodes: [
+            { ...ASSET_CATALOG.TS1, x: 105, y: 135 },
+            { ...ASSET_CATALOG.VS1, x: 265, y: 135 },
+            { ...ASSET_CATALOG.BC1, x: 430, y: 135 },
+            { ...ASSET_CATALOG.AS1, x: 610, y: 135 },
+            { ...ASSET_CATALOG.VS2, x: 380, y: 350 }
+          ],
+          initialEdges: [
+            ['TS1', 'VS1'], ['VS1', 'BC1'], ['BC1', 'VS1'],
+            ['BC1', 'AS1'], ['AS1', 'VS2'], ['VS2', 'AS1']
+          ],
+          validate(diag, edges) {
+            if (!diag.antisymmetric) return { ok: false, reason: diag.ce.antisymmetric.msg };
+            const nonLoop = edges.filter(([u, v]) => u !== v).length;
+            if (nonLoop < 4) {
+              return { ok: false, reason: 'A linha precisa manter pelo menos 4 trechos diretos ativos (ex: TS1→VS1→BC1→AS1→VS2).' };
+            }
+            return { ok: true, msg: 'Refluxo eliminado! Fluxo hidráulico estritamente antissimétrico e protegido contra cavitação.' };
+          }
+        },
+        {
+          id: 4,
+          shortName: 'Transitividade',
+          title: 'Fase 04 · Transitividade (Rastreabilidade Contínua do Lote)',
+          desc: 'Para auditoria de qualidade no SCADA, a cadeia de envase e inspeção (VS2 → SL1 → AC1 → SFC1) deve ser transitiva: sempre que a envia para b e b envia para c, registre o vínculo direto (a, c).',
+          formula: 'Objetivo: Transitiva (preservando cadeia VS2→SL1→AC1→SFC1) — (a,b)∈R ∧ (b,c)∈R ⇒ (a,c)∈R',
+          hint: 'Adicione os atalhos de fechamento transitivo: (VS2, AC1), (SL1, SFC1) e (VS2, SFC1). Observe o contraexemplo ativo apontando exatamente qual falta!',
+          targetProps: ['transitive'],
+          nodes: [
+            { ...ASSET_CATALOG.VS2, x: 120, y: 355 },
+            { ...ASSET_CATALOG.SL1, x: 295, y: 270 },
+            { ...ASSET_CATALOG.AC1, x: 475, y: 270 },
+            { ...ASSET_CATALOG.SFC1, x: 645, y: 355 }
+          ],
+          initialEdges: [
+            ['VS2', 'SL1'], ['SL1', 'AC1'], ['AC1', 'SFC1']
+          ],
+          validate(diag, edges, hasEdge) {
+            const req = [['VS2', 'SL1'], ['SL1', 'AC1'], ['AC1', 'SFC1']];
+            const missingBase = req.find(([u, v]) => !hasEdge(u, v));
+            if (missingBase) {
+              return { ok: false, reason: `Mantenha o fluxo base da esteira intacto: falta (${missingBase[0]}, ${missingBase[1]}).` };
+            }
+            if (!diag.transitive) return { ok: false, reason: diag.ce.transitive.msg };
+            return { ok: true, msg: 'Fechamento transitivo completo! Lote 100% rastreável do envase VS2 à vedação SFC1.' };
+          }
+        },
+        {
+          id: 5,
+          shortName: 'Equivalência',
+          title: 'Fase 05 · Relação de Equivalência (Células Redundantes)',
+          desc: 'Agrupe os ativos redundantes da planta em classes de equivalência operacionais: Tanques {TS1, TS2}, Bombas {BC1, BC2} e Inspetores {SL1, SFC1}. Torne R Reflexiva, Simétrica e Transitiva!',
+          formula: 'Objetivo: Equivalência (Reflexiva ∧ Simétrica ∧ Transitiva) com pareamento ativo',
+          hint: 'Para cada par redundante (ex: TS1 e TS2), garanta os dois auto-laços (TS1,TS1), (TS2,TS2) e as duas setas (TS1,TS2) e (TS2,TS1). Repita para {BC1, BC2} e {SL1, SFC1}.',
+          targetProps: ['equivalence', 'reflexive', 'symmetric', 'transitive'],
+          nodes: [
+            { ...ASSET_CATALOG.TS1, x: 135, y: 105 },
+            { ...ASSET_CATALOG.TS2, x: 135, y: 205 },
+            { ...ASSET_CATALOG.BC1, x: 380, y: 105 },
+            { ...ASSET_CATALOG.BC2, x: 380, y: 205 },
+            { ...ASSET_CATALOG.SL1, x: 255, y: 365 },
+            { ...ASSET_CATALOG.SFC1, x: 505, y: 365 }
+          ],
+          initialEdges: [
+            ['TS1', 'TS2'], ['BC1', 'BC2'], ['SL1', 'SFC1']
+          ],
+          validate(diag, edges) {
+            if (!diag.equivalence) return { ok: false, reason: diag.ce.equivalence.msg };
+            const nonLoop = edges.filter(([u, v]) => u !== v).length;
+            if (nonLoop < 4) {
+              return { ok: false, reason: 'Conecte ao menos dois pares de ativos redundantes distintos (não apenas auto-laços isolados).' };
+            }
+            return { ok: true, msg: 'Partição em classes de equivalência validada! Redundância operacional certificada.' };
+          }
+        },
+        {
+          id: 6,
+          shortName: 'Ordem Parcial',
+          title: 'Fase 06 · Ordem Parcial (Ramal Paralelo de Bombeamento)',
+          desc: 'O tanque TS1 abastece em paralelo as bombas BC1 e BC2, que convergem no acumulador AS1. Modele uma Ordem Parcial (Reflexiva, Antissimétrica e Transitiva) preservando BC1 e BC2 em paralelo (incomparáveis — NÃO total).',
+          formula: 'Objetivo: Ordem Parcial (e NÃO Total) — Poset com ramal paralelo BC1 ∥ BC2',
+          hint: 'Mantenha TS1→BC1, TS1→BC2, BC1→AS1 e BC2→AS1. Adicione os 4 auto-laços e o fechamento transitivo (TS1, AS1). Não ligue BC1 com BC2 para preservar o paralelismo!',
+          targetProps: ['partialOrder'],
+          nodes: [
+            { ...ASSET_CATALOG.TS1, x: 125, y: 185 },
+            { ...ASSET_CATALOG.BC1, x: 380, y: 95 },
+            { ...ASSET_CATALOG.BC2, x: 380, y: 275 },
+            { ...ASSET_CATALOG.AS1, x: 630, y: 185 }
+          ],
+          initialEdges: [
+            ['TS1', 'BC1'], ['TS1', 'BC2'], ['BC1', 'AS1'], ['BC2', 'AS1']
+          ],
+          validate(diag, edges, hasEdge) {
+            const req = [['TS1', 'BC1'], ['TS1', 'BC2'], ['BC1', 'AS1'], ['BC2', 'AS1']];
+            const missing = req.find(([u, v]) => !hasEdge(u, v));
+            if (missing) {
+              return { ok: false, reason: `Preserve a arquitetura paralela de bombeamento: falta (${missing[0]}, ${missing[1]}).` };
+            }
+            if (!diag.partialOrder) return { ok: false, reason: diag.ce.partialOrder.msg };
+            if (diag.totalOrder) {
+              return { ok: false, reason: 'Você ligou BC1 e BC2, tornando a ordem TOTAL! Remova a ligação entre BC1 e BC2 para manter uma Ordem Parcial paralela.' };
+            }
+            return { ok: true, msg: 'Ordem Parcial (Poset) validada com paralelismo redundante entre BC1 e BC2!' };
+          }
+        },
+        {
+          id: 7,
+          shortName: 'Ordem Total',
+          title: 'Fase 07 · Ordem Total (Sequência Linear da Linha de Envase)',
+          desc: 'Estabeleça a precedência hierárquica TOTAL da garrafa na esteira RC1: VS2 ⪯ SL1 ⪯ AC1 ⪯ SFC1. Todo par de estações deve ser comparável, formando uma matriz triangular superior completa!',
+          formula: 'Objetivo: Ordem Total — Ordem Parcial ∧ (∀a,b ∈ A, (a,b)∈R ∨ (b,a)∈R)',
+          hint: 'Preserve a ordem VS2→SL1→AC1→SFC1, adicione os 4 auto-laços (diagonal principal) e complete os 3 atalhos transitivos (VS2,AC1), (SL1,SFC1) e (VS2,SFC1).',
+          targetProps: ['totalOrder', 'partialOrder'],
+          nodes: [
+            { ...ASSET_CATALOG.VS2, x: 115, y: 355 },
+            { ...ASSET_CATALOG.SL1, x: 295, y: 275 },
+            { ...ASSET_CATALOG.AC1, x: 475, y: 275 },
+            { ...ASSET_CATALOG.SFC1, x: 645, y: 355 }
+          ],
+          initialEdges: [
+            ['VS2', 'SL1'], ['SL1', 'AC1'], ['AC1', 'SFC1']
+          ],
+          validate(diag, edges, hasEdge) {
+            const req = [['VS2', 'SL1'], ['SL1', 'AC1'], ['AC1', 'SFC1']];
+            const missing = req.find(([u, v]) => !hasEdge(u, v));
+            if (missing) {
+              return { ok: false, reason: `Respeite a sequência física da esteira: falta (${missing[0]}, ${missing[1]}).` };
+            }
+            if (!diag.totalOrder) return { ok: false, reason: diag.ce.totalOrder.msg };
+            return { ok: true, msg: 'Ordem Total certificada! Toda a campanha de Relações Binárias foi dominada com precisão SCADA.' };
+          }
+        }
+      ];
+
+      /* ================= PRESETS DO MODO SANDBOX ================= */
+      const SANDBOX_PRESETS = {
+        hydraulic: {
+          nodes: ['TS1', 'VS1', 'BC1', 'AS1', 'VS2'],
+          edges: [['TS1', 'VS1'], ['VS1', 'BC1'], ['BC1', 'AS1'], ['AS1', 'VS2']]
+        },
+        conveyor: {
+          nodes: ['VS2', 'SL1', 'AC1', 'SFC1', 'REJ'],
+          edges: [['VS2', 'SL1'], ['SL1', 'AC1'], ['AC1', 'SFC1'], ['SL1', 'REJ']]
+        },
+        full: {
+          nodes: ['TS1', 'BC1', 'AS1', 'VS2', 'SL1', 'AC1', 'SFC1'],
+          edges: [['TS1', 'BC1'], ['BC1', 'AS1'], ['AS1', 'VS2'], ['VS2', 'SL1'], ['SL1', 'AC1'], ['AC1', 'SFC1']]
+        },
+        'clear-all': {
+          nodes: [],
+          edges: []
+        }
+      };
+
+      /* ================= WEB AUDIO API SYNTHESIZER ================= */
+      const AudioFX = (function () {
+        let ctx = null;
+        let muted = false;
+
+        function getCtx() {
+          if (muted) return null;
+          if (!ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) ctx = new AC();
+          }
+          if (ctx && ctx.state === 'suspended') {
+            ctx.resume().catch(() => {});
+          }
+          return ctx;
+        }
+
+        function tone(freq, dur, type, vol, delay) {
+          const c = getCtx();
+          if (!c) return;
+          const t0 = c.currentTime + (delay || 0);
+          const osc = c.createOscillator();
+          const gain = c.createGain();
+          osc.type = type || 'sine';
+          osc.frequency.setValueAtTime(freq, t0);
+          gain.gain.setValueAtTime(0.0001, t0);
+          gain.gain.exponentialRampToValueAtTime(vol || 0.08, t0 + 0.012);
+          gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+          osc.connect(gain);
+          gain.connect(c.destination);
+          osc.start(t0);
+          osc.stop(t0 + dur + 0.02);
+        }
+
+        return {
+          setMuted(m) { muted = m; },
+          isMuted() { return muted; },
+          select()  { tone(560, 0.07, 'triangle', 0.06); },
+          connect() { tone(640, 0.08, 'sine', 0.075); tone(880, 0.09, 'sine', 0.065, 0.055); },
+          loop()    { tone(520, 0.07, 'triangle', 0.07); tone(780, 0.09, 'triangle', 0.07, 0.05); tone(1040, 0.11, 'sine', 0.06, 0.1); },
+          remove()  { tone(360, 0.09, 'sawtooth', 0.045); tone(240, 0.1, 'sine', 0.05, 0.045); },
+          vertex()  { tone(440, 0.07, 'square', 0.04); tone(660, 0.09, 'triangle', 0.06, 0.05); },
+          error()   { tone(210, 0.16, 'sawtooth', 0.075); tone(165, 0.22, 'sawtooth', 0.07, 0.12); },
+          victory() {
+            tone(523.25, 0.12, 'triangle', 0.08, 0);
+            tone(659.25, 0.12, 'triangle', 0.08, 0.09);
+            tone(783.99, 0.14, 'triangle', 0.085, 0.18);
+            tone(1046.5, 0.28, 'sine', 0.09, 0.28);
+          }
+        };
+      })();
+
+      /* ================= ESTADO GLOBAL DA APLICAÇÃO ================= */
+      const state = {
+        mode: 'missions',          // 'missions' | 'sandbox'
+        phaseIdx: 0,               // 0..6
+        completedPhases: new Set(),
+        score: 0,
+        multiplier: 1,
+        stars: 5,
+        nodes: [],                 // [{ id, label, short, type, x, y }]
+        edges: new Set(),          // Set of "u||v"
+        selectedNode: null,        // id or null
+        focusedProp: null,         // manual property filter in CE box
+        hoverEdge: null,           // [u, v] or null
+        showHint: false,
+        showCEOnCanvas: true,
+        drag: null                 // { id, startX, startY, origX, origY, moved }
+      };
+
+      const $ = (id) => document.getElementById(id);
+
+      function edgeKey(u, v) { return `${u}||${v}`; }
+      function parseKey(k) { return k.split('||'); }
+      function hasEdge(u, v) { return state.edges.has(edgeKey(u, v)); }
+      function edgeList() { return Array.from(state.edges).map(parseKey); }
+      function getNode(id) { return state.nodes.find(n => n.id === id); }
+
+      /* ================= MOTOR MATEMÁTICO DE RELAÇÕES ================= */
+      function analyzeRelation() {
+        const A = state.nodes.map(n => n.id);
+        const n = A.length;
+        const ce = {};
+
+        if (n === 0) {
+          return {
+            empty: true,
+            reflexive: false, symmetric: false, antisymmetric: false,
+            transitive: false, equivalence: false, partialOrder: false, totalOrder: false,
+            ce: {
+              general: { msg: 'Conjunto A vazio — adicione ao menos um vértice na planta para avaliar propriedades.', pairs: [], nodes: [] }
+            },
+            classes: [],
+            linearOrder: []
+          };
+        }
+
+        // 1. Reflexiva: ∀a ∈ A, (a,a) ∈ R
+        let reflexive = true;
+        for (const a of A) {
+          if (!hasEdge(a, a)) {
+            reflexive = false;
+            const node = getNode(a);
+            ce.reflexive = {
+              prop: 'Reflexividade',
+              msg: `Falta o auto-laço (${a}, ${a}) — a estação ${a} (${node ? node.label : a}) não possui autoverificação CIP.`,
+              missingPairs: [[a, a]],
+              badPairs: [],
+              nodes: [a]
+            };
+            break;
+          }
+        }
+
+        // 2. Simétrica: ∀a,b ∈ A, (a,b) ∈ R ⇒ (b,a) ∈ R
+        let symmetric = true;
+        outerSym: for (const a of A) {
+          for (const b of A) {
+            if (hasEdge(a, b) && !hasEdge(b, a)) {
+              symmetric = false;
+              ce.symmetric = {
+                prop: 'Simetria',
+                msg: `Existe (${a}, ${b}), mas falta o retorno simétrico (${b}, ${a}).`,
+                missingPairs: [[b, a]],
+                badPairs: [[a, b]],
+                nodes: [a, b]
+              };
+              break outerSym;
+            }
+          }
+        }
+
+        // 3. Antissimétrica: ∀a,b ∈ A, (a,b) ∈ R ∧ (b,a) ∈ R ⇒ a = b
+        let antisymmetric = true;
+        outerAnti: for (const a of A) {
+          for (const b of A) {
+            if (a !== b && hasEdge(a, b) && hasEdge(b, a)) {
+              antisymmetric = false;
+              ce.antisymmetric = {
+                prop: 'Antissimetria',
+                msg: `Fluxo bidirecional proibido entre estações distintas: existem (${a}, ${b}) e (${b}, ${a}) com ${a} ≠ ${b}.`,
+                missingPairs: [],
+                badPairs: [[a, b], [b, a]],
+                nodes: [a, b]
+              };
+              break outerAnti;
+            }
+          }
+        }
+
+        // 4. Transitiva: ∀a,b,c ∈ A, (a,b) ∈ R ∧ (b,c) ∈ R ⇒ (a,c) ∈ R
+        let transitive = true;
+        outerTrans: for (const a of A) {
+          for (const b of A) {
+            if (!hasEdge(a, b)) continue;
+            for (const c of A) {
+              if (hasEdge(b, c) && !hasEdge(a, c)) {
+                transitive = false;
+                ce.transitive = {
+                  prop: 'Transitividade',
+                  msg: `Quebra de transitividade: existe (${a}, ${b}) e (${b}, ${c}), mas falta o fechamento (${a}, ${c}).`,
+                  missingPairs: [[a, c]],
+                  badPairs: [[a, b], [b, c]],
+                  nodes: [a, b, c]
+                };
+                break outerTrans;
+              }
+            }
+          }
+        }
+
+        // 5. Equivalência: Reflexiva ∧ Simétrica ∧ Transitiva
+        const equivalence = reflexive && symmetric && transitive;
+        if (!equivalence) {
+          const firstFail = !reflexive ? ce.reflexive : (!symmetric ? ce.symmetric : ce.transitive);
+          ce.equivalence = {
+            prop: 'Equivalência',
+            msg: `Falha em ${firstFail.prop}: ${firstFail.msg}`,
+            missingPairs: firstFail.missingPairs,
+            badPairs: firstFail.badPairs,
+            nodes: firstFail.nodes
+          };
+        }
+
+        // 6. Ordem Parcial: Reflexiva ∧ Antissimétrica ∧ Transitiva
+        const partialOrder = reflexive && antisymmetric && transitive;
+        if (!partialOrder) {
+          const firstFail = !reflexive ? ce.reflexive : (!antisymmetric ? ce.antisymmetric : ce.transitive);
+          ce.partialOrder = {
+            prop: 'Ordem Parcial',
+            msg: `Falha em ${firstFail.prop}: ${firstFail.msg}`,
+            missingPairs: firstFail.missingPairs,
+            badPairs: firstFail.badPairs,
+            nodes: firstFail.nodes
+          };
+        }
+
+        // 7. Ordem Total: Ordem Parcial ∧ (∀a,b ∈ A, (a,b) ∈ R ∨ (b,a) ∈ R)
+        let comparable = true;
+        let incompPair = null;
+        outerTot: for (let i = 0; i < n; i++) {
+          for (let j = i + 1; j < n; j++) {
+            const a = A[i], b = A[j];
+            if (!hasEdge(a, b) && !hasEdge(b, a)) {
+              comparable = false;
+              incompPair = [a, b];
+              break outerTot;
+            }
+          }
+        }
+        const totalOrder = partialOrder && comparable;
+        if (!totalOrder) {
+          if (!partialOrder) {
+            ce.totalOrder = {
+              prop: 'Ordem Total',
+              msg: `Não é Ordem Parcial — ${ce.partialOrder.msg}`,
+              missingPairs: ce.partialOrder.missingPairs,
+              badPairs: ce.partialOrder.badPairs,
+              nodes: ce.partialOrder.nodes
+            };
+          } else {
+            const [a, b] = incompPair;
+            ce.totalOrder = {
+              prop: 'Ordem Total',
+              msg: `Estações incomparáveis: não existe (${a}, ${b}) nem (${b}, ${a}) para definir precedência entre ${a} e ${b}.`,
+              missingPairs: [[a, b]],
+              badPairs: [],
+              nodes: [a, b]
+            };
+          }
+        }
+
+        // Classes de equivalência (quando Equivalência = SIM)
+        const classes = [];
+        if (equivalence) {
+          const seen = new Set();
+          for (const a of A) {
+            if (seen.has(a)) continue;
+            const cls = A.filter(b => hasEdge(a, b));
+            cls.forEach(x => seen.add(x));
+            classes.push(cls);
+          }
+        }
+
+        // Cadeia linear (quando Ordem Total = SIM)
+        let linearOrder = [];
+        if (totalOrder) {
+          linearOrder = [...A].sort((a, b) => {
+            if (a === b) return 0;
+            return hasEdge(a, b) ? -1 : 1;
+          });
+        }
+
+        return {
+          empty: false,
+          reflexive, symmetric, antisymmetric, transitive,
+          equivalence, partialOrder, totalOrder,
+          ce, classes, linearOrder
+        };
+      }
+
+      /* ================= TOAST NOTIFICATION ================= */
+      let toastTimer = null;
+      function showToast(msg, kind) {
+        const el = $('canvas-toast');
+        el.textContent = msg;
+        el.className = `canvas-toast show ${kind || 'info'}`;
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => { el.classList.remove('show'); }, 2900);
+      }
+
+      /* ================= LOADERS DE FASE & SANDBOX ================= */
+      function loadMission(idx) {
+        state.mode = 'missions';
+        state.phaseIdx = idx;
+        state.selectedNode = null;
+        state.focusedProp = null;
+        state.showHint = false;
+        const m = MISSIONS[idx];
+        state.nodes = m.nodes.map(n => ({ ...n }));
+        state.edges = new Set(m.initialEdges.map(([u, v]) => edgeKey(u, v)));
+        updateAll();
+      }
+
+      function loadSandboxPreset(presetName) {
+        const p = SANDBOX_PRESETS[presetName] || SANDBOX_PRESETS.hydraulic;
+        state.selectedNode = null;
+        state.focusedProp = null;
+        state.nodes = p.nodes.map(id => ({ ...ASSET_CATALOG[id] }));
+        state.edges = new Set(p.edges.map(([u, v]) => edgeKey(u, v)));
+        updateAll();
+      }
+
+      function switchMode(newMode) {
+        if (state.mode === newMode) return;
+        state.mode = newMode;
+        state.selectedNode = null;
+        state.focusedProp = null;
+        state.showHint = false;
+        if (newMode === 'missions') {
+          loadMission(state.phaseIdx);
+        } else {
+          loadSandboxPreset('hydraulic');
+          showToast('Modo SANDBOX ativo — adicione/remova vértices e conexões livremente!', 'info');
+        }
+        AudioFX.select();
+      }
+
+      /* ================= OPERAÇÕES DE GRAFO ================= */
+      function toggleEdge(u, v) {
+        const k = edgeKey(u, v);
+        if (state.edges.has(k)) {
+          state.edges.delete(k);
+          AudioFX.remove();
+          showToast(`Conexão removida: (${u}, ${v})`, 'info');
+        } else {
+          state.edges.add(k);
+          if (u === v) {
+            AudioFX.loop();
+            showToast(`Auto-laço CIP adicionado: (${u}, ${u})`, 'ok');
+          } else {
+            AudioFX.connect();
+            showToast(`Fluxo adicionado: (${u}, ${v})`, 'info');
+          }
+        }
+        updateAll();
+      }
+
+      function addVertex(rawTag, rawLabel, type) {
+        const tag = (rawTag || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 10);
+        if (!tag) {
+          AudioFX.error();
+          showToast('Digite uma sigla/tag válida para o vértice (ex: REJ, BC2, SP1).', 'err');
+          return;
+        }
+        if (getNode(tag)) {
+          AudioFX.error();
+          showToast(`O vértice "${tag}" já existe na planta!`, 'err');
+          return;
+        }
+        if (state.nodes.length >= 10) {
+          AudioFX.error();
+          showToast('Limite visual de 10 vértices simultâneos atingido para legibilidade da matriz.', 'err');
+          return;
+        }
+
+        const cat = ASSET_CATALOG[tag];
+        const pos = findFreePosition(cat ? cat.x : null, cat ? cat.y : null);
+        const label = (rawLabel || '').trim() || (cat ? cat.label : `Ativo ${tag}`);
+        const short = label.length > 13 ? label.slice(0, 12) + '…' : label;
+
+        state.nodes.push({
+          id: tag,
+          label,
+          short: cat ? cat.short : short,
+          type: type || (cat ? cat.type : 'valve'),
+          x: pos.x,
+          y: pos.y
+        });
+
+        AudioFX.vertex();
+        showToast(`Vértice ${tag} (${label}) inserido no conjunto A!`, 'ok');
+        updateAll();
+      }
+
+      function removeVertex(id) {
+        if (!getNode(id)) return;
+        state.nodes = state.nodes.filter(n => n.id !== id);
+        for (const k of Array.from(state.edges)) {
+          const [u, v] = parseKey(k);
+          if (u === id || v === id) state.edges.delete(k);
+        }
+        if (state.selectedNode === id) state.selectedNode = null;
+        AudioFX.remove();
+        showToast(`Vértice ${id} e suas conexões foram removidos.`, 'info');
+        updateAll();
+      }
+
+      function findFreePosition(prefX, prefY) {
+        const isFree = (x, y) => state.nodes.every(n => Math.hypot(n.x - x, n.y - y) > 76);
+        if (prefX && prefY && isFree(prefX, prefY)) return { x: prefX, y: prefY };
+        const candidates = [
+          { x: 130, y: 120 }, { x: 290, y: 120 }, { x: 465, y: 120 }, { x: 630, y: 120 },
+          { x: 130, y: 350 }, { x: 295, y: 350 }, { x: 470, y: 350 }, { x: 635, y: 350 },
+          { x: 215, y: 225 }, { x: 545, y: 225 }
+        ];
+        for (const c of candidates) {
+          if (isFree(c.x, c.y)) return c;
+        }
+        return {
+          x: 110 + ((state.nodes.length * 97) % 540),
+          y: 105 + ((state.nodes.length * 83) % 290)
+        };
+      }
+
+      /* ================= VERIFICAÇÃO / ENTREGA DE LOTE ================= */
+      function verifyBatch() {
+        const diag = analyzeRelation();
+
+        if (state.mode === 'sandbox') {
+          if (diag.empty) {
+            AudioFX.error();
+            showToast('Adicione pelo menos 1 vértice em A para analisar!', 'err');
+            return;
+          }
+          const trues = [];
+          if (diag.reflexive) trues.push('Reflexiva');
+          if (diag.symmetric) trues.push('Simétrica');
+          if (diag.antisymmetric) trues.push('Antissimétrica');
+          if (diag.transitive) trues.push('Transitiva');
+          if (diag.equivalence) trues.push('Equivalência');
+          if (diag.partialOrder) trues.push('Ordem Parcial');
+          if (diag.totalOrder) trues.push('Ordem Total');
+          AudioFX.connect();
+          showToast(
+            trues.length ? `Diagnóstico Sandbox: ${trues.join(' · ')}` : 'Diagnóstico Sandbox: Nenhuma das 7 propriedades satisfeita.',
+            trues.length ? 'ok' : 'info'
+          );
+          return;
+        }
+
+        const m = MISSIONS[state.phaseIdx];
+        const res = m.validate(diag, edgeList(), hasEdge);
+
+        if (res.ok) {
+          AudioFX.victory();
+          const firstTime = !state.completedPhases.has(m.id);
+          const earned = firstTime ? 250 * state.multiplier : 50;
+          state.score += earned;
+          state.completedPhases.add(m.id);
+          state.multiplier = Math.min(5, state.multiplier + 1);
+          if (state.stars < 5) state.stars += 1;
+          updateAll();
+          openVictoryModal(m, res.msg, earned);
+        } else {
+          AudioFX.error();
+          state.multiplier = 1;
+          state.stars = Math.max(1, state.stars - 1);
+          updateAll();
+          showToast(`Lote Reprovado: ${res.reason}`, 'err');
+        }
+      }
+
+      function openVictoryModal(mission, msg, earned) {
+        const allDone = state.completedPhases.size === MISSIONS.length;
+        $('modal-title').textContent = allDone
+          ? '🎉 CAMPANHA SCADA 100% CONCLUÍDA!'
+          : `✅ ${mission.shortName.toUpperCase()} VALIDADA!`;
+        $('modal-body').textContent = msg;
+        $('modal-stats').innerHTML = `
+          <span class="modal-stat-pill">+${earned} LOTE OK</span>
+          <span class="modal-stat-pill">MULT ${state.multiplier}x</span>
+          <span class="modal-stat-pill">FASES ${state.completedPhases.size}/${MISSIONS.length}</span>
+        `;
+        const nextBtn = $('btn-modal-next');
+        if (state.phaseIdx < MISSIONS.length - 1) {
+          nextBtn.textContent = `Fase 0${state.phaseIdx + 2} (${MISSIONS[state.phaseIdx + 1].shortName}) ➔`;
+          nextBtn.onclick = () => {
+            $('victory-modal').classList.remove('show');
+            loadMission(state.phaseIdx + 1);
+          };
+        } else {
+          nextBtn.textContent = '🧪 Abrir Modo Sandbox ➔';
+          nextBtn.onclick = () => {
+            $('victory-modal').classList.remove('show');
+            switchMode('sandbox');
+          };
+        }
+        $('victory-modal').classList.add('show');
+      }
+
+      /* ================= GEOMETRIA DE SETAS & LAÇOS SVG ================= */
+      const NODE_R = 29;
+
+      function svgEl(tag, attrs) {
+        const el = document.createElementNS(SVG_NS, tag);
+        if (attrs) {
+          for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+        }
+        return el;
+      }
+
+      function computeEdgePath(uNode, vNode, isBidir) {
+        if (uNode.id === vNode.id) {
+          // Auto-laço orientado para fora do centro do mapa
+          const cx = 380, cy = 242;
+          let ang = Math.atan2(uNode.y - cy, uNode.x - cx);
+          if (Math.hypot(uNode.x - cx, uNode.y - cy) < 25) ang = -Math.PI / 2;
+          const a1 = ang - 0.56;
+          const a2 = ang + 0.56;
+          const sx = uNode.x + Math.cos(a1) * (NODE_R + 1);
+          const sy = uNode.y + Math.sin(a1) * (NODE_R + 1);
+          const ex = uNode.x + Math.cos(a2) * (NODE_R + 4);
+          const ey = uNode.y + Math.sin(a2) * (NODE_R + 4);
+          const loopDist = 66;
+          const c1x = uNode.x + Math.cos(ang - 0.85) * (NODE_R + loopDist);
+          const c1y = uNode.y + Math.sin(ang - 0.85) * (NODE_R + loopDist);
+          const c2x = uNode.x + Math.cos(ang + 0.85) * (NODE_R + loopDist);
+          const c2y = uNode.y + Math.sin(ang + 0.85) * (NODE_R + loopDist);
+          return `M ${sx.toFixed(1)} ${sy.toFixed(1)} C ${c1x.toFixed(1)} ${c1y.toFixed(1)}, ${c2x.toFixed(1)} ${c2y.toFixed(1)}, ${ex.toFixed(1)} ${ey.toFixed(1)}`;
+        }
+
+        const dx = vNode.x - uNode.x;
+        const dy = vNode.y - uNode.y;
+        const dist = Math.hypot(dx, dy) || 1;
+        const ux = dx / dist;
+        const uy = dy / dist;
+        // Normal perpendicular para curvar pares bidirecionais sem sobreposição
+        const nx = -uy;
+        const ny = ux;
+
+        if (!isBidir) {
+          const sx = uNode.x + ux * (NODE_R + 2);
+          const sy = uNode.y + uy * (NODE_R + 2);
+          const ex = vNode.x - ux * (NODE_R + 6);
+          const ey = vNode.y - uy * (NODE_R + 6);
+          return `M ${sx.toFixed(1)} ${sy.toFixed(1)} L ${ex.toFixed(1)} ${ey.toFixed(1)}`;
+        }
+
+        const curveOffset = Math.min(44, Math.max(24, dist * 0.19));
+        const mx = (uNode.x + vNode.x) / 2 + nx * curveOffset;
+        const my = (uNode.y + vNode.y) / 2 + ny * curveOffset;
+
+        const d1x = mx - uNode.x, d1y = my - uNode.y, l1 = Math.hypot(d1x, d1y) || 1;
+        const d2x = vNode.x - mx, d2y = vNode.y - my, l2 = Math.hypot(d2x, d2y) || 1;
+
+        const sx = uNode.x + (d1x / l1) * (NODE_R + 2);
+        const sy = uNode.y + (d1y / l1) * (NODE_R + 2);
+        const ex = vNode.x - (d2x / l2) * (NODE_R + 6);
+        const ey = vNode.y - (d2y / l2) * (NODE_R + 6);
+
+        return `M ${sx.toFixed(1)} ${sy.toFixed(1)} Q ${mx.toFixed(1)} ${my.toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}`;
+      }
+
+      /* ================= IDENTIFICAR CONTRAEXEMPLO ATIVO ================= */
+      function getActiveCounterexample(diag) {
+        if (diag.empty) return { ok: false, key: 'general', ce: diag.ce.general };
+
+        // Se o usuário clicou em uma propriedade específica para inspecionar
+        if (state.focusedProp) {
+          if (diag[state.focusedProp]) {
+            return { ok: true, key: state.focusedProp, msg: `Propriedade "${PROP_LABELS[state.focusedProp]}" está SATISFEITA (SIM) para o conjunto atual.` };
+          }
+          return { ok: false, key: state.focusedProp, ce: diag.ce[state.focusedProp] };
+        }
+
+        // Em modo Missões, prioriza a(s) propriedade(s) alvo da missão
+        if (state.mode === 'missions') {
+          const m = MISSIONS[state.phaseIdx];
+          for (const p of m.targetProps) {
+            if (!diag[p]) {
+              return { ok: false, key: p, ce: diag.ce[p] };
+            }
+          }
+          // Checa restrições extras da missão (ex: tamanho mínimo ou não-total)
+          const check = m.validate(diag, edgeList(), hasEdge);
+          if (!check.ok) {
+            return { ok: false, key: 'mission', ce: { prop: 'Restrição Operacional', msg: check.reason, missingPairs: [], badPairs: [], nodes: [] } };
+          }
+          return { ok: true, key: 'mission', msg: 'Todas as condições da missão foram satisfeitas! Clique em VERIFICAR / ENTREGAR LOTE.' };
+        }
+
+        // Em modo Sandbox, lista o primeiro contraexemplo dentre as 4 propriedades base (ou ordem total)
+        const order = ['reflexive', 'symmetric', 'antisymmetric', 'transitive', 'totalOrder'];
+        for (const p of order) {
+          if (!diag[p]) {
+            return { ok: false, key: p, ce: diag.ce[p] };
+          }
+        }
+        return { ok: true, key: 'all', msg: 'Relação altamente estruturada ativa no laboratório Sandbox!' };
+      }
+
+      const PROP_LABELS = {
+        reflexive: 'Reflexiva',
+        symmetric: 'Simétrica',
+        antisymmetric: 'Antissimétrica',
+        transitive: 'Transitiva',
+        equivalence: 'Equivalência',
+        partialOrder: 'Ordem Parcial',
+        totalOrder: 'Ordem Total'
+      };
+
+      /* ================= RENDERIZAÇÃO COMPLETA ================= */
+      function renderSVG(diag, activeCE) {
+        const edgesLayer = $('edges-layer');
+        const nodesLayer = $('nodes-layer');
+        const ceLayer = $('ce-layer');
+        edgesLayer.innerHTML = '';
+        nodesLayer.innerHTML = '';
+        ceLayer.innerHTML = '';
+
+        const ceBadSet = new Set();
+        const ceMissing = [];
+        const ceNodes = new Set();
+        if (activeCE && !activeCE.ok && activeCE.ce) {
+          (activeCE.ce.badPairs || []).forEach(([u, v]) => ceBadSet.add(edgeKey(u, v)));
+          (activeCE.ce.missingPairs || []).forEach(p => ceMissing.push(p));
+          (activeCE.ce.nodes || []).forEach(id => ceNodes.add(id));
+        }
+
+        // 1. Ghost missing edges for active counterexample
+        if (state.showCEOnCanvas) {
+          for (const [u, v] of ceMissing) {
+            const nu = getNode(u), nv = getNode(v);
+            if (!nu || !nv) continue;
+            const d = computeEdgePath(nu, nv, u !== v && hasEdge(v, u));
+            ceLayer.appendChild(svgEl('path', {
+              d,
+              fill: 'none',
+              stroke: '#ff3358',
+              'stroke-width': 2.2,
+              'stroke-dasharray': '5 5',
+              'marker-end': 'url(#arr-err)',
+              class: 'ce-ghost',
+              'pointer-events': 'none'
+            }));
+          }
+        }
+
+        // 2. Active edges
+        const edges = edgeList();
+        for (const [u, v] of edges) {
+          const nu = getNode(u), nv = getNode(v);
+          if (!nu || !nv) continue;
+
+          const isLoop = u === v;
+          const isBidir = !isLoop && hasEdge(v, u);
+          const isBad = ceBadSet.has(edgeKey(u, v));
+          const isHovered = state.hoverEdge && state.hoverEdge[0] === u && state.hoverEdge[1] === v;
+
+          const d = computeEdgePath(nu, nv, isBidir);
+          const stroke = isBad ? '#ff3358' : isLoop ? '#c084fc' : isBidir ? '#ffab00' : '#00f0ff';
+          const marker = isBad ? 'url(#arr-err)' : isLoop ? 'url(#arr-loop)' : isBidir ? 'url(#arr-bi)' : 'url(#arr-uni)';
+
+          const g = svgEl('g', { class: 'edge-group' });
+          const vis = svgEl('path', {
+            d,
+            class: 'svg-edge-path' + (isHovered ? ' edge-animated' : ''),
+            stroke,
+            'stroke-width': isHovered ? 3.8 : isBad ? 3 : 2.4,
+            'marker-end': marker,
+            opacity: isHovered ? 1 : 0.92
+          });
+          const hit = svgEl('path', { d, class: 'svg-edge-hit' });
+
+          hit.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            toggleEdge(u, v);
+          });
+          hit.addEventListener('mouseenter', (ev) => {
+            showTooltip(ev, `(${u}, ${v}) · Clique para remover`);
+          });
+          hit.addEventListener('mousemove', (ev) => moveTooltip(ev));
+          hit.addEventListener('mouseleave', () => hideTooltip());
+
+          g.appendChild(vis);
+          g.appendChild(hit);
+          edgesLayer.appendChild(g);
+        }
+
+        // 3. Nodes
+        for (const node of state.nodes) {
+          const meta = TYPE_META[node.type] || TYPE_META.valve;
+          const isSel = state.selectedNode === node.id;
+          const hasLoop = hasEdge(node.id, node.id);
+          const isCENode = ceNodes.has(node.id);
+
+          const g = svgEl('g', {
+            class: 'svg-node',
+            transform: `translate(${node.x}, ${node.y})`,
+            'data-id': node.id
+          });
+
+          // Outer Selection / CE Ring
+          if (isSel || isCENode) {
+            g.appendChild(svgEl('circle', {
+              r: NODE_R + 7,
+              fill: 'none',
+              stroke: isSel ? '#00e676' : '#ff3358',
+              'stroke-width': isSel ? 2.5 : 1.8,
+              'stroke-dasharray': isSel ? '5 4' : '4 4',
+              opacity: isSel ? 0.95 : 0.72,
+              class: isCENode && !isSel ? 'ce-ghost' : ''
+            }));
+          }
+
+          // Main Circle Body
+          g.appendChild(svgEl('circle', {
+            r: NODE_R,
+            fill: meta.fill,
+            stroke: isSel ? '#00e676' : hasLoop ? '#c084fc' : meta.stroke,
+            'stroke-width': isSel ? 3 : 2.2,
+            class: 'node-body',
+            filter: isSel ? 'url(#neon-glow)' : ''
+          }));
+
+          // Inner subtle ring
+          g.appendChild(svgEl('circle', {
+            r: NODE_R - 5,
+            fill: 'none',
+            stroke: 'rgba(255,255,255,0.08)',
+            'stroke-width': 1
+          }));
+
+          // Equipment Icon
+          const iconTxt = svgEl('text', {
+            x: 0, y: -6, 'text-anchor': 'middle',
+            'font-size': 13, 'pointer-events': 'none'
+          });
+          iconTxt.textContent = meta.icon;
+          g.appendChild(iconTxt);
+
+          // Node Tag
+          const tagTxt = svgEl('text', {
+            x: 0, y: 12, 'text-anchor': 'middle',
+            fill: '#ffffff',
+            'font-family': 'JetBrains Mono, monospace',
+            'font-size': node.id.length > 5 ? 9.5 : 11.5,
+            'font-weight': 800,
+            'pointer-events': 'none'
+          });
+          tagTxt.textContent = node.id;
+          g.appendChild(tagTxt);
+
+          // Subtitle pill below node
+          const pillW = Math.max(66, node.short.length * 6.4 + 14);
+          g.appendChild(svgEl('rect', {
+            x: -pillW / 2, y: NODE_R + 5, width: pillW, height: 16, rx: 4,
+            fill: 'rgba(5, 13, 26, 0.9)', stroke: 'rgba(0, 212, 255, 0.25)', 'stroke-width': 0.8,
+            'pointer-events': 'none'
+          }));
+          const subTxt = svgEl('text', {
+            x: 0, y: NODE_R + 16, 'text-anchor': 'middle',
+            fill: '#9cc2e6',
+            'font-family': 'JetBrains Mono, monospace',
+            'font-size': 8.8, 'font-weight': 600,
+            'pointer-events': 'none'
+          });
+          subTxt.textContent = node.short;
+          g.appendChild(subTxt);
+
+          // Pointer handlers (Click to connect / 2x self-loop / Drag to reposition)
+          g.addEventListener('pointerdown', (ev) => onNodePointerDown(ev, node));
+          g.addEventListener('mouseenter', (ev) => {
+            const actionTxt = state.selectedNode
+              ? (state.selectedNode === node.id ? `Clique p/ auto-laço (${node.id}, ${node.id})` : `Clique p/ ligar (${state.selectedNode}, ${node.id})`)
+              : `${node.id} · ${node.label}`;
+            showTooltip(ev, actionTxt);
+          });
+          g.addEventListener('mousemove', (ev) => moveTooltip(ev));
+          g.addEventListener('mouseleave', () => hideTooltip());
+
+          nodesLayer.appendChild(g);
+        }
+
+        // Interaction status bar
+        const statusEl = $('interaction-status');
+        if (state.selectedNode) {
+          statusEl.textContent = `Origem: ${state.selectedNode} — clique no destino ou novamente em ${state.selectedNode} p/ auto-laço`;
+          statusEl.classList.add('selecting');
+        } else {
+          statusEl.textContent = 'Clique em origem ➔ destino · 2x no mesmo nó = auto-laço (a,a) · Arraste nós';
+          statusEl.classList.remove('selecting');
+          $('preview-line').setAttribute('visibility', 'hidden');
+        }
+      }
+
+      /* ================= POINTER / DRAG / CLICK NOS NÓS ================= */
+      function svgCoords(ev) {
+        const svg = $('plant-svg');
+        const pt = svg.createSVGPoint();
+        pt.x = ev.clientX;
+        pt.y = ev.clientY;
+        return pt.matrixTransform(svg.getScreenCTM().inverse());
+      }
+
+      function onNodePointerDown(ev, node) {
+        if (ev.button !== 0) return;
+        ev.stopPropagation();
+        const pt = svgCoords(ev);
+        state.drag = {
+          id: node.id,
+          startX: pt.x,
+          startY: pt.y,
+          origX: node.x,
+          origY: node.y,
+          moved: false
+        };
+      }
+
+      window.addEventListener('pointermove', (ev) => {
+        if (state.drag) {
+          const pt = svgCoords(ev);
+          const dx = pt.x - state.drag.startX;
+          const dy = pt.y - state.drag.startY;
+          if (Math.hypot(dx, dy) > 6) state.drag.moved = true;
+          if (state.drag.moved) {
+            const node = getNode(state.drag.id);
+            if (node) {
+              node.x = Math.max(46, Math.min(714, Math.round(state.drag.origX + dx)));
+              node.y = Math.max(54, Math.min(434, Math.round(state.drag.origY + dy)));
+              const diag = analyzeRelation();
+              renderSVG(diag, getActiveCounterexample(diag));
+            }
+          }
+          return;
+        }
+
+        // Live preview arrow when source node selected
+        if (state.selectedNode) {
+          const svg = $('plant-svg');
+          const rect = svg.getBoundingClientRect();
+          if (ev.clientX >= rect.left && ev.clientX <= rect.right && ev.clientY >= rect.top && ev.clientY <= rect.bottom) {
+            const src = getNode(state.selectedNode);
+            if (src) {
+              const pt = svgCoords(ev);
+              const line = $('preview-line');
+              line.setAttribute('x1', src.x);
+              line.setAttribute('y1', src.y);
+              line.setAttribute('x2', pt.x);
+              line.setAttribute('y2', pt.y);
+              line.setAttribute('visibility', 'visible');
+            }
+          } else {
+            $('preview-line').setAttribute('visibility', 'hidden');
+          }
+        }
+      });
+
+      window.addEventListener('pointerup', () => {
+        if (!state.drag) return;
+        const d = state.drag;
+        state.drag = null;
+        if (d.moved) return; // Era um arraste, não clique de conexão
+
+        const clickedId = d.id;
+        if (!state.selectedNode) {
+          state.selectedNode = clickedId;
+          AudioFX.select();
+          updateAll();
+        } else {
+          const src = state.selectedNode;
+          state.selectedNode = null;
+          toggleEdge(src, clickedId);
+        }
+      });
+
+      $('plant-svg').addEventListener('click', (ev) => {
+        if (ev.target.id === 'plant-svg' || ev.target.tagName === 'rect') {
+          if (state.selectedNode) {
+            state.selectedNode = null;
+            updateAll();
+          }
+        }
+      });
+
+      /* ================= TOOLTIP ================= */
+      function showTooltip(ev, text) {
+        const tip = $('svg-tooltip');
+        tip.textContent = text;
+        moveTooltip(ev);
+        tip.classList.add('show');
+      }
+
+      function moveTooltip(ev) {
+        const stage = $('canvas-stage').getBoundingClientRect();
+        const tip = $('svg-tooltip');
+        tip.style.left = `${ev.clientX - stage.left}px`;
+        tip.style.top = `${ev.clientY - stage.top}px`;
+      }
+
+      function hideTooltip() {
+        $('svg-tooltip').classList.remove('show');
+      }
+
+      /* ================= RENDERIZAÇÃO DOS PAINÉIS DIREITOS & HUD ================= */
+      function renderHUD() {
+        $('hud-score').textContent = String(state.score).padStart(4, '0');
+        $('hud-mult').textContent = `${state.multiplier}x`;
+
+        const starsEl = $('hud-stars');
+        let html = '';
+        for (let i = 1; i <= 5; i++) {
+          html += `<span class="${i <= state.stars ? 'star-on' : 'star-off'}">★</span>`;
+        }
+        starsEl.innerHTML = html;
+        starsEl.setAttribute('aria-label', `${state.stars} de 5 estrelas`);
+
+        const btnM = $('btn-mode-missions');
+        const btnS = $('btn-mode-sandbox');
+        btnM.className = 'mode-btn' + (state.mode === 'missions' ? ' active' : '');
+        btnS.className = 'mode-btn' + (state.mode === 'sandbox' ? ' active sandbox-active' : '');
+        btnM.setAttribute('aria-selected', state.mode === 'missions');
+        btnS.setAttribute('aria-selected', state.mode === 'sandbox');
+
+        $('sandbox-bar').classList.toggle('visible', state.mode === 'sandbox');
+        $('btn-verify').textContent = state.mode === 'missions'
+          ? '✓ VERIFICAR / ENTREGAR LOTE'
+          : '🔍 RELATÓRIO DA RELAÇÃO';
+      }
+
+      function renderSandboxBar() {
+        if (state.mode !== 'sandbox') return;
+
+        // Active vertices chips
+        const chipsEl = $('active-vertex-chips');
+        if (state.nodes.length === 0) {
+          chipsEl.innerHTML = '<span style="font-size:0.72rem;color:var(--text-dim);font-family:var(--font-mono);">Nenhum vértice em A</span>';
+        } else {
+          chipsEl.innerHTML = state.nodes.map(n => `
+            <span class="v-chip">
+              ${n.id}
+              <button type="button" data-del="${n.id}" title="Remover ${n.id}">×</button>
+            </span>
+          `).join('');
+          chipsEl.querySelectorAll('button[data-del]').forEach(btn => {
+            btn.addEventListener('click', () => removeVertex(btn.dataset.del));
+          });
+        }
+
+        // Quick-add real assets not yet in A
+        const qaEl = $('quick-add-list');
+        const missing = Object.values(ASSET_CATALOG).filter(a => !getNode(a.id)).slice(0, 8);
+        qaEl.innerHTML = missing.length
+          ? missing.map(a => `<button type="button" class="quick-add-chip" data-add="${a.id}" title="${a.label}">+ ${a.id}</button>`).join('')
+          : '<span style="font-size:0.7rem;color:var(--emerald);font-family:var(--font-mono);">Catálogo completo na tela</span>';
+        qaEl.querySelectorAll('button[data-add]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const a = ASSET_CATALOG[btn.dataset.add];
+            addVertex(a.id, a.label, a.type);
+          });
+        });
+      }
+
+      function renderPager(diag) {
+        const pillsEl = $('phase-pills');
+        pillsEl.innerHTML = '';
+
+        if (state.mode === 'missions') {
+          const m = MISSIONS[state.phaseIdx];
+          $('pager-mode-label').textContent = `PAGER SCADA // MISSÃO 0${m.id} DE 0${MISSIONS.length}`;
+          $('mission-title').textContent = m.title;
+          $('mission-desc').textContent = m.desc;
+          $('mission-formula').textContent = m.formula;
+          $('btn-hint').style.display = 'inline-block';
+          $('mission-hint').textContent = `💡 Dica do Engenheiro: ${m.hint}`;
+          $('mission-hint').classList.toggle('show', state.showHint);
+
+          MISSIONS.forEach((ms, idx) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'phase-btn' + (idx === state.phaseIdx ? ' active' : '') + (state.completedPhases.has(ms.id) ? ' done' : '');
+            b.textContent = state.completedPhases.has(ms.id) && idx !== state.phaseIdx ? '✓' : String(ms.id);
+            b.title = `Fase ${ms.id}: ${ms.shortName}`;
+            b.addEventListener('click', () => { AudioFX.select(); loadMission(idx); });
+            pillsEl.appendChild(b);
+          });
+        } else {
+          $('pager-mode-label').textContent = 'MODO SANDBOX // AVALIAÇÃO LIVRE';
+          $('mission-title').textContent = 'Laboratório Livre de Relações Binárias';
+          $('mission-desc').textContent = 'Adicione ou remova máquinas/sensores da linha de envase, desenhe fluxos no mapa ou clique diretamente nas células da matriz Mᵣ para testar as 7 propriedades matemáticas em tempo real.';
+          $('mission-formula').textContent = 'R ⊆ A × A · Clique em qualquer indicador abaixo para focar seu contraexemplo.';
+          $('btn-hint').style.display = 'none';
+          $('mission-hint').classList.remove('show');
+        }
+
+        // Extra mathematical structure feedback (Equivalence classes or Linear Order)
+        const extraEl = $('extra-structure');
+        if (!diag.empty && diag.equivalence) {
+          const clsStr = diag.classes.map(c => `{${c.join(', ')}}`).join(' , ');
+          extraEl.textContent = `✓ Partição em Classes de Equivalência A/R = { ${clsStr} }`;
+          extraEl.classList.add('show');
+        } else if (!diag.empty && diag.totalOrder) {
+          extraEl.textContent = `✓ Cadeia Linear (Ordem Total): ${diag.linearOrder.join(' ⪯ ')}`;
+          extraEl.classList.add('show');
+        } else {
+          extraEl.classList.remove('show');
+        }
+      }
+
+      function renderDiagnostics(diag) {
+        const grid = $('diag-grid');
+        const targetSet = new Set(state.mode === 'missions' ? MISSIONS[state.phaseIdx].targetProps : []);
+        const props = [
+          { key: 'reflexive',     label: 'Reflexiva' },
+          { key: 'symmetric',     label: 'Simétrica' },
+          { key: 'antisymmetric', label: 'Antissimétrica' },
+          { key: 'transitive',    label: 'Transitiva' },
+          { key: 'equivalence',   label: 'Equivalência' },
+          { key: 'partialOrder',  label: 'Ordem Parcial' },
+          { key: 'totalOrder',    label: 'Ordem Total', span2: true }
+        ];
+
+        grid.innerHTML = '';
+        for (const p of props) {
+          const val = !diag.empty && diag[p.key];
+          const card = document.createElement('div');
+          card.className = 'prop-card'
+            + (p.span2 ? ' span-2' : '')
+            + (targetSet.has(p.key) ? ' is-target' : '')
+            + (state.focusedProp === p.key ? ' is-focused' : '');
+          card.title = `Clique para focar o diagnóstico de ${p.label}`;
+
+          const badgeClass = diag.empty ? 'na' : (val ? 'yes' : 'no');
+          const badgeText = diag.empty ? 'N/A' : (val ? 'SIM' : 'NÃO');
+
+          card.innerHTML = `
+            <span class="prop-name">
+              ${targetSet.has(p.key) ? '<span class="target-star" title="Alvo da missão">★</span>' : ''}
+              ${p.label}
+            </span>
+            <span class="prop-badge ${badgeClass}">${badgeText}</span>
+          `;
+
+          card.addEventListener('click', () => {
+            state.focusedProp = (state.focusedProp === p.key) ? null : p.key;
+            AudioFX.select();
+            updateAll();
+          });
+          grid.appendChild(card);
+        }
+      }
+
+      function renderMatrix(diag, activeCE) {
+        const wrap = $('matrix-wrap');
+        if (state.nodes.length === 0) {
+          wrap.innerHTML = '<div style="font-family:var(--font-mono);font-size:0.76rem;color:var(--text-dim);text-align:center;padding:1rem;">Adicione vértices para gerar a matriz M<sub>R</sub>.</div>';
+          return;
+        }
+
+        const ceCells = new Set();
+        if (activeCE && !activeCE.ok && activeCE.ce) {
+          (activeCE.ce.missingPairs || []).forEach(([u, v]) => ceCells.add(edgeKey(u, v)));
+          (activeCE.ce.badPairs || []).forEach(([u, v]) => ceCells.add(edgeKey(u, v)));
+        }
+
+        const table = document.createElement('table');
+        table.className = 'matrix-table';
+
+        const thead = document.createElement('thead');
+        const hr = document.createElement('tr');
+        const corner = document.createElement('th');
+        corner.className = 'corner';
+        corner.innerHTML = 'a \\ b';
+        hr.appendChild(corner);
+
+        state.nodes.forEach((col, j) => {
+          const th = document.createElement('th');
+          th.textContent = col.id;
+          th.title = col.label;
+          th.dataset.col = j;
+          hr.appendChild(th);
+        });
+        thead.appendChild(hr);
+        table.appendChild(thead);
+
+        const tbody = document.createElement('tbody');
+        state.nodes.forEach((row, i) => {
+          const tr = document.createElement('tr');
+          const rth = document.createElement('th');
+          rth.textContent = row.id;
+          rth.title = row.label;
+          rth.dataset.row = i;
+          tr.appendChild(rth);
+
+          state.nodes.forEach((col, j) => {
+            const td = document.createElement('td');
+            const on = hasEdge(row.id, col.id);
+            const isDiag = i === j;
+            const isBidir = !isDiag && on && hasEdge(col.id, row.id);
+            const isCE = ceCells.has(edgeKey(row.id, col.id));
+
+            td.className = 'm-cell'
+              + (isDiag ? ' diag' : '')
+              + (on ? ' on' : '')
+              + (isBidir ? ' bidir' : '')
+              + (isCE ? ' ce-cell' : '');
+            td.textContent = on ? '1' : '0';
+            td.title = `Alternar (${row.id}, ${col.id})`;
+
+            td.addEventListener('click', () => toggleEdge(row.id, col.id));
+            td.addEventListener('mouseenter', () => {
+              rth.classList.add('hl');
+              const cth = thead.querySelector(`th[data-col="${j}"]`);
+              if (cth) cth.classList.add('hl');
+              if (on) {
+                state.hoverEdge = [row.id, col.id];
+                renderSVG(diag, activeCE);
+              }
+            });
+            td.addEventListener('mouseleave', () => {
+              rth.classList.remove('hl');
+              const cth = thead.querySelector(`th[data-col="${j}"]`);
+              if (cth) cth.classList.remove('hl');
+              if (state.hoverEdge) {
+                state.hoverEdge = null;
+                renderSVG(diag, activeCE);
+              }
+            });
+
+            tr.appendChild(td);
+          });
+          tbody.appendChild(tr);
+        });
+        table.appendChild(tbody);
+
+        wrap.innerHTML = '';
+        wrap.appendChild(table);
+      }
+
+      function renderSets() {
+        const A = state.nodes.map(n => n.id);
+        const R = edgeList().sort((a, b) => (a[0] + a[1]).localeCompare(b[0] + b[1]));
+
+        $('card-summary').textContent = `|A| = ${A.length} · |R| = ${R.length}`;
+
+        $('set-A-box').innerHTML = `
+          <span class="set-card-count">|A|=${A.length}</span>
+          <span class="set-key">A =</span> { ${A.length ? A.join(', ') : '∅'} }
+        `;
+
+        const rBox = $('set-R-box');
+        if (R.length === 0) {
+          rBox.innerHTML = `<span class="set-card-count">|R|=0</span><span class="set-key">R =</span> ∅`;
+        } else {
+          const pairsHtml = R.map(([u, v]) =>
+            `<span class="pair-chip" data-u="${u}" data-v="${v}" title="Clique para remover (${u}, ${v})">(${u}, ${v})</span>`
+          ).join(', ');
+          rBox.innerHTML = `<span class="set-card-count">|R|=${R.length}</span><span class="set-key">R =</span> { ${pairsHtml} }`;
+          rBox.querySelectorAll('.pair-chip').forEach(sp => {
+            sp.addEventListener('click', () => toggleEdge(sp.dataset.u, sp.dataset.v));
+          });
+        }
+      }
+
+      function renderCounterexample(diag, activeCE) {
+        const panel = $('ce-panel');
+        const titleEl = $('ce-title');
+        const tagEl = $('ce-focus-tag');
+        const contentEl = $('ce-content');
+
+        tagEl.textContent = state.focusedProp
+          ? `FILTRO: ${PROP_LABELS[state.focusedProp]} (clique p/ soltar)`
+          : (state.mode === 'missions' ? 'ALVO DA MISSÃO' : 'AUTO-DIAGNÓSTICO');
+
+        if (activeCE.ok) {
+          panel.classList.add('is-ok');
+          titleEl.textContent = '✓ DIAGNÓSTICO NOMINAL · SEM CONTRAEXEMPLOS';
+          contentEl.innerHTML = activeCE.msg;
+          return;
+        }
+
+        panel.classList.remove('is-ok');
+        const ce = activeCE.ce;
+        titleEl.textContent = `⚠ CONTRAEXEMPLO ATIVO · ${(ce.prop || 'PROPRIEDADE').toUpperCase()}`;
+
+        let html = `<div>${escapeAndFormatPairs(ce.msg)}</div>`;
+
+        // Em Sandbox (sem filtro específico), resume outras quebras também
+        if (state.mode === 'sandbox' && !state.focusedProp && !diag.empty) {
+          const others = ['reflexive', 'symmetric', 'antisymmetric', 'transitive']
+            .filter(k => k !== activeCE.key && !diag[k])
+            .map(k => `<li><strong>${PROP_LABELS[k]}:</strong> ${escapeAndFormatPairs(diag.ce[k].msg)}</li>`);
+          if (others.length) {
+            html += `<ul class="ce-list">${others.join('')}</ul>`;
+          }
+        }
+        contentEl.innerHTML = html;
+      }
+
+      function escapeAndFormatPairs(str) {
+        const safe = str
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;');
+        return safe.replace(/\(([A-Z0-9_-]+,\s*[A-Z0-9_-]+)\)/g, '<span class="ce-code">($1)</span>');
+      }
+
+      function updateAll() {
+        const diag = analyzeRelation();
+        const activeCE = getActiveCounterexample(diag);
+        renderHUD();
+        renderSandboxBar();
+        renderPager(diag);
+        renderDiagnostics(diag);
+        renderMatrix(diag, activeCE);
+        renderSets();
+        renderCounterexample(diag, activeCE);
+        renderSVG(diag, activeCE);
+      }
+
+      /* ================= EVENTOS DOS BOTÕES & CONTROLES ================= */
+      $('btn-mode-missions').addEventListener('click', () => switchMode('missions'));
+      $('btn-mode-sandbox').addEventListener('click', () => switchMode('sandbox'));
+
+      $('btn-mute').addEventListener('click', () => {
+        const next = !AudioFX.isMuted();
+        AudioFX.setMuted(next);
+        const b = $('btn-mute');
+        b.textContent = next ? '🔇' : '🔊';
+        b.classList.toggle('muted', next);
+        if (!next) AudioFX.select();
+      });
+
+      $('btn-hint').addEventListener('click', () => {
+        state.showHint = !state.showHint;
+        AudioFX.select();
+        updateAll();
+      });
+
+      $('btn-clear-sel').addEventListener('click', () => {
+        state.selectedNode = null;
+        state.focusedProp = null;
+        AudioFX.select();
+        updateAll();
+      });
+
+      $('ce-focus-tag').addEventListener('click', () => {
+        if (state.focusedProp) {
+          state.focusedProp = null;
+          AudioFX.select();
+          updateAll();
+        }
+      });
+
+      $('btn-reset-line').addEventListener('click', () => {
+        AudioFX.select();
+        if (state.mode === 'missions') {
+          loadMission(state.phaseIdx);
+          showToast('Linha reiniciada para o estado inicial da fase.', 'info');
+        } else {
+          loadSandboxPreset('hydraulic');
+          showToast('Sandbox reiniciado com a malha hidráulica padrão.', 'info');
+        }
+      });
+
+      $('btn-clear-edges').addEventListener('click', () => {
+        state.edges.clear();
+        state.selectedNode = null;
+        AudioFX.remove();
+        showToast('Todas as conexões foram apagadas (R = ∅).', 'info');
+        updateAll();
+      });
+
+      $('btn-verify').addEventListener('click', verifyBatch);
+
+      $('btn-modal-stay').addEventListener('click', () => {
+        $('victory-modal').classList.remove('show');
+      });
+
+      $('victory-modal').addEventListener('click', (ev) => {
+        if (ev.target.id === 'victory-modal') {
+          $('victory-modal').classList.remove('show');
+        }
+      });
+
+      // Sandbox controls
+      $('btn-add-vertex').addEventListener('click', () => {
+        const tagIn = $('sb-tag');
+        const lblIn = $('sb-label');
+        const typeIn = $('sb-type');
+        addVertex(tagIn.value, lblIn.value, typeIn.value);
+        tagIn.value = '';
+        lblIn.value = '';
+        tagIn.focus();
+      });
+
+      $('sb-tag').addEventListener('keydown', (ev) => {
+        if (ev.key === 'Enter') $('btn-add-vertex').click();
+      });
+      $('sb-label').addEventListener('keydown', (ev) => {
+        if (ev.key === 'Enter') $('btn-add-vertex').click();
+      });
+
+      $('btn-del-selected').addEventListener('click', () => {
+        if (!state.selectedNode) {
+          AudioFX.error();
+          showToast('Clique primeiro em um vértice no mapa (ou no × dos chips acima) para removê-lo.', 'err');
+          return;
+        }
+        removeVertex(state.selectedNode);
+      });
+
+      document.querySelectorAll('.sb-btn.preset').forEach(btn => {
+        btn.addEventListener('click', () => {
+          AudioFX.select();
+          loadSandboxPreset(btn.dataset.preset);
+          showToast(`Preset "${btn.textContent.trim()}" carregado!`, 'info');
+        });
+      });
+
+      // Tecla ESC limpa seleção
+      window.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Escape') {
+          $('victory-modal').classList.remove('show');
+          if (state.selectedNode || state.focusedProp) {
+            state.selectedNode = null;
+            state.focusedProp = null;
+            updateAll();
+          }
+        }
+      });
+
+      // Inicialização na Missão 01
+      loadMission(0);
+    })();
+  </script>
+</body>
+</html>
